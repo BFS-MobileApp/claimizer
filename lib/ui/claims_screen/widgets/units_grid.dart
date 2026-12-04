@@ -13,7 +13,10 @@ import 'package:Cliamizer/ui/claims_screen/widgets/description_name.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/image_picker.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/unit_number.dart';
 import 'package:dio/dio.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -275,7 +278,7 @@ class UnitsGrid extends StatelessWidget {
               gridDelegate:
               const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
-                childAspectRatio: 1.0,
+                childAspectRatio: 1.5,
                 crossAxisSpacing: 8.0,
                 mainAxisSpacing: 8.0,
               ),
@@ -294,27 +297,20 @@ class UnitsGrid extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: pr.selectedUnitIndex == index
                           ? MColors.primary_color
-                          : Colors.white,
+                          : AppUi.surface(context),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: MColors.dividerColor.withOpacity(.6),
                         width: 2,
                       ),
                     ),
-                    child: Column(
-                      children: [
-                        SizedBox(height: 2.h),
-                        Text(
-                          availableUnits[index].name,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: pr.selectedUnitIndex == index
-                                ? Colors.white
-                                : Colors.black,
-                          ),
-                        ),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: TileLabel(group: _tileGroup, 
+                        availableUnits[index].name,
+                        maxLines: 3,
+                        color: pr.selectedUnitIndex == index ? Colors.white : AppUi.valueText(context),
+                      ),
                     ),
                   ),
                 );
@@ -326,10 +322,13 @@ class UnitsGrid extends StatelessWidget {
                 presenter.getUnitsApiCall(id);
               },
             )
-                : const ClaimsLoading(),
+                : const TileGridSkeleton(),
           ],
         );
       },
     );
   }
 }
+
+/// Shared text size for every tile of this grid.
+final AutoSizeGroup _tileGroup = AutoSizeGroup();

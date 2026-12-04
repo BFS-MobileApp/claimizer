@@ -40,6 +40,8 @@ class EntityFactory {
         return UnitsResponse.fromJson(json) as T;
       case "CategoriesResponse":
         return CategoriesResponse.fromJson(json) as T;
+      case "CategoryGroupsResponse":
+        return CategoryGroupsResponse.fromJson(json) as T;
       case "ClaimTypeResponse":
         return ClaimTypeResponse.fromJson(json) as T;
       case "UnitRequestsResponse":

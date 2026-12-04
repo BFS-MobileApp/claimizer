@@ -9,6 +9,7 @@ import 'package:Cliamizer/res/styles.dart';
 import 'package:Cliamizer/ui/edit_profile_screen/EditProfileScreen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -145,13 +146,13 @@ class MoreScreenState extends BaseState<MoreScreen, MorePresenter>
                       Text(provider.instance.name,
                           style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: MColors.dark_text_color,
-                              fontSize: 15.sp)),
+                              color: AppUi.isDark(context) ? AppUi.valueText(context) : MColors.dark_text_color,
+                              fontSize: 14)),
                       Text(provider.instance.email,
                           style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: MColors.dark_text_color,
-                              fontSize: 12.sp)),
+                              fontWeight: FontWeight.w500,
+                              color: AppUi.isDark(context) ? AppUi.labelText(context) : MColors.dark_text_color,
+                              fontSize: 11)),
                     ],
                   ),
                 )
@@ -479,7 +480,7 @@ class MoreScreenState extends BaseState<MoreScreen, MorePresenter>
     final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
     return Container(
       decoration: BoxDecoration(
-          color: MColors.whiteE, borderRadius: BorderRadius.circular(8)),
+          color: AppUi.surface(context), borderRadius: BorderRadius.circular(8)),
       padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
       //margin: EdgeInsets.only(right: 15.w),
       child: Column(
@@ -507,7 +508,7 @@ class MoreScreenState extends BaseState<MoreScreen, MorePresenter>
               children: [
                 Icon(
                   Icons.delete,
-                  size: 13.sp,
+                  size: 9.5,
                   color: MColors.primary_color,
                 ),
                 Gaps.hGap12,
@@ -526,7 +527,7 @@ class MoreScreenState extends BaseState<MoreScreen, MorePresenter>
       children: [
         Gaps.vGap16,
         Divider(
-          color: MColors.dividerColor,
+          color: AppUi.divider(context),
         ),
         Gaps.vGap16,
       ],

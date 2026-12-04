@@ -6,6 +6,7 @@ import 'package:Cliamizer/network/models/emergency_model.dart';
 import 'package:Cliamizer/ui/home_screen/HomeScreen.dart';
 import 'package:Cliamizer/ui/more_screen/MorePresenter.dart';
 import 'package:dio/dio.dart';
+import '../../CommonUtils/client_logo_cache.dart';
 import 'package:flutter/material.dart';
 import '../../CommonUtils/log_utils.dart';
 import '../../app_widgets/LoginRequiredDialog.dart';
@@ -113,6 +114,8 @@ class HomePresenter extends BasePresenter<HomeScreenState> {
             view.provider.isDateLoaded = true;
             // print("#####################" + data.profileDataBean!.avatar);
             Prefs.setUserImage(data.profileDataBean!.avatar);
+            // Cache the client logo for the next splash screen.
+            ClientLogoCache.save(data.profileDataBean!.clientLogo, context: view.context);
             getUserImage();
           }else{
           }

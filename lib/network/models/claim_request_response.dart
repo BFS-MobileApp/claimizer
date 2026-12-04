@@ -2,11 +2,17 @@ class ClaimsRequestResponse {
   String? message;
   String? id;
 
-  ClaimsRequestResponse({this.message, this.id});
+  /// Building guidance text (in the app language) shown after submitting.
+  /// Null when the company did not set one for this building.
+  String? guidanceMessage;
+
+  ClaimsRequestResponse({this.message, this.id, this.guidanceMessage});
 
   ClaimsRequestResponse.fromJson(Map<String, dynamic> json) {
     message = json['message'];
-    id = json['id'];
+    id = json['id']?.toString();
+    final g = json['maintenance_guidance_message'];
+    guidanceMessage = (g is String && g.trim().isNotEmpty) ? g.trim() : null;
   }
 
   Map<String, dynamic> toJson() {

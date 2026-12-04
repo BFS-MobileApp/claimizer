@@ -28,30 +28,35 @@ import '../../res/gaps.dart';
 import '../../res/styles.dart';
 import '../home_screen/HomeProvider.dart';
 import 'units_screen.dart';
+import 'units_provider.dart';
 import 'package:flutter/foundation.dart';
 
 class UnitPresenter extends BasePresenter<UnitsScreenState> {
-  Future getExistingUnitsApiCall(Map<String, dynamic> params) async {
+  /// Loads the tenant's units. With [redirectIfEmpty] (first load only), a
+  /// tenant without any linked unit is sent straight to "Add Your Unit".
+  Future getExistingUnitsApiCall(Map<String, dynamic> params, {bool redirectIfEmpty = false}) async {
     Map<String, dynamic> header = Map();
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress(isDismiss: false);
+    view.provider.unitsLoading = true;
     await requestFutureData<UnitsResponse>(
       Method.get,
       queryParams: params,
       options: Options(headers: header),
       endPoint: Api.unitsApiCall,
       onSuccess: (data) {
-        view.closeProgress();
         if (data != null) {
           view.provider.unitsList = data.data;
+          final searching = (params['search'] ?? '').toString().isNotEmpty;
+          if (redirectIfEmpty && !searching && data.data.isEmpty) {
+            view.provider.selectedIndex = UnitProvider.tabAddUnit;
+          }
         }
       },
-      onError: (code, msg) {
-        view.closeProgress();
-      },
+      onError: (code, msg) {},
     );
+    if (view.mounted) view.provider.unitsLoading = false;
   }
 
   Future getFilteredExistingUnitsApiCall(Map<String, dynamic> params) async {
@@ -82,7 +87,7 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress(isDismiss: false);
+    view.provider.requestsLoading = true;
 
     await requestFutureData<UnitRequestsResponse>(
       Method.get,
@@ -90,7 +95,6 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
       queryParams: params,
       endPoint: Api.unitRequestApiCall,
       onSuccess: (data) {
-        view.closeProgress();
         if (data != null && data.data != null) {
           data.data!.sort((a, b) {
             final dateA = DateTime.tryParse(a.createdAt ?? '') ?? DateTime(0);
@@ -101,10 +105,9 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
           view.provider.unitsRequestList = data.data!;
         }
       },
-      onError: (code, msg) {
-        view.closeProgress();
-      },
+      onError: (code, msg) {},
     );
+    if (view.mounted) view.provider.requestsLoading = false;
   }
 
   Future getFilteredUnitRequestsApiCall(Map<String, dynamic> params) async {
@@ -198,7 +201,9 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
     );
   }
 
-  checkLinkHasParams(String link) {
+  /// Validates the pasted/scanned link and runs the matching lookup.
+  /// Returns the request future so the Search button stays locked meanwhile.
+  Future<void> checkLinkHasParams(String link) async {
     Uri myUri = Uri.parse(link);
     print(myUri.queryParameters.toString());
     print(myUri.queryParameters.containsKey('contract_start'));
@@ -219,9 +224,9 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
       String mCalculated;
       mCalculated = ((int.parse(formattedStartDate) + int.parse(formattedEndDate)) * int.parse(contractNumber!)).toString();
       if (mCalculated == mLink) {
-        doCheckUnitQrCodeApiCall({"qr_code": qrCode, "validated": true}, qrCode, contractNumber, startDate, endDate);
         view.provider.validated = true;
         view.provider.showUnitNumber = true;
+        await doCheckUnitQrCodeApiCall({"qr_code": qrCode, "validated": true}, qrCode, contractNumber, startDate, endDate);
       } else {
         view.showToasts(S.current!.theQrCodeIsIncorrect, "error");
         view.provider.isQrCodeValid = false;
@@ -229,12 +234,12 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
     } else if (bPattern.hasMatch(qrCode)) {
       view.provider.isBuilding = true;
       view.provider.showUnitNumber = false;
-      doCheckBuildingQrCodeApiCall({"qr_code": qrCode, "validated": false}, qrCode);
+      await doCheckBuildingQrCodeApiCall({"qr_code": qrCode, "validated": false}, qrCode);
     } else {
       view.provider.isBuilding = false;
       view.provider.showUnitNumber = true;
-      doCheckSmallUnitQrCodeApiCall({"qr_code": qrCode, "validated": false}, qrCode, contractNumber, startDate, endDate);
       view.provider.validated = false;
+      await doCheckSmallUnitQrCodeApiCall({"qr_code": qrCode, "validated": false}, qrCode, contractNumber, startDate, endDate);
     }
   }
 
@@ -398,7 +403,8 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress(isDismiss: false);
+    // No full-screen progress dialog: the Confirm button in CompleteNewUnit
+    // shows its own loader until this future completes.-
     if (kDebugMode) {
       print("======= completeLinkRequestApiCall REQUEST =======");
       print("Endpoint: ${Api.completeLinkRequestApiCall}");
@@ -419,7 +425,6 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
       params: bodyParams,
       options: Options(headers: header),
       onSuccess: (data) {
-        view.closeProgress();
         if (data != null) {
           if (data.status == "success") {
             SuccessBottomSheet.show(
@@ -518,7 +523,6 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
         }
       },
       onError: (code, msg) {
-        view.closeProgress();
         if (code == 422) {
           SuccessBottomSheet.show(context,
             buttonText: "Back",message: S.current!.anErrorOccurredTryAgainLater,onDone: (){},isDone: false);

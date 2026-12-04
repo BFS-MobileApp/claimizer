@@ -22,6 +22,7 @@ import '../../network/network_util.dart';
 import '../../res/colors.dart';
 import '../../res/gaps.dart';
 import '../../res/styles.dart';
+import '../../app_widgets/ui_kit/ui_kit.dart';
 import 'UnitDetailsScreen.dart';
 
 
@@ -58,156 +59,114 @@ class UnitDetailsPresenter extends BasePresenter<UnitRequestDetailsScreenState> 
     });
   }
 
-  Future doPostCommentApiCall(dynamic bodyParams,int unitID) async {
-    view.showProgress();
+  Future<Map<String, dynamic>> _authHeader() async =>
+      <String, dynamic>{'Authorization': "Bearer ${await Prefs.getUserToken}"};
 
-    Map<String, dynamic> header = Map();
-    await Prefs.getUserToken.then((token) {
-      header['Authorization'] = "Bearer $token";
-    });
+  void _handleError(int code, dynamic msg) {
+    Log.d(msg);
+    if (code == ErrorStatus.UNKNOWN_ERROR) view.provider.internetStatus = false;
+    if (code == ErrorStatus.UNAUTHORIZED) {
+      showDialog(
+          context: view.context,
+          builder: (_) => LoginRequiredDialog(message: S.of(view.context).sessionTimeoutPleaseLogin),
+          barrierDismissible: false);
+    } else {
+      view.showToasts(
+          msg?.toString().isNotEmpty == true ? msg.toString() : S.of(view.context).anErrorOccurredTryAgainLater,
+          'error');
+    }
+  }
+
+  /// Posts an update on the link request; closes the sheet on success.
+  Future<void> doPostCommentApiCall(dynamic bodyParams, int unitID) async {
     await requestFutureData<GeneralResponse>(Method.post,
-        endPoint: Api.doAddCommentToUnitRequestApiCall, params: bodyParams, options: Options(headers: header), onSuccess: (data) {
-          view.closeProgress();
-          if (data != null) {
-            Log.d("onSuccess " + data.toString());
-            Navigator.pop(view.context);
-            view.showToasts(S.of(view.context)!.commentAdded, 'success');
-            getUnitRequestDetailsDataApiCall(unitID);
-           view.provider.imageFiles = [];
-           view.provider.file = File('');
-           view.provider.comment.clear();
-          } else {
-            view.showToasts("Error", 'error');
-          }
-        }, onError: (code, msg) {
-          Log.d(msg);
-          view.closeProgress();
-          if (code == ErrorStatus.UNAUTHORIZED) {
-            showDialog(
-                context: view.context,
-                builder: (_) => LoginRequiredDialog(message: S.of(view.context)!.sessionTimeoutPleaseLogin),
-                barrierDismissible: false);
-          } else {
-            view.showToasts("Error", 'error');
-          }
-        });
-  }
-  
-  unlinkUnitRequestApiCall(Map<String,dynamic> params) async {
-    Map<String, dynamic> header = Map();
-    await Prefs.getUserToken.then((token)  {
-      view.showProgress(isDismiss: false);
-      header['Authorization'] = "Bearer $token";
-      requestFutureData<GeneralResponse>(
-        Method.post,
-        endPoint: Api.unlinkUnitRequestDetailsApiCall,
-        options: Options(headers: header),
-        params: params,
-        onSuccess: (data)  {
-          if (data != null) {
-            Navigator.pop(view.context);
-            view.showToasts(S.of(view.context)!.unitRequestUnlinked, "success");
-            getUnitRequestDetailsDataApiCall(view.widget.unitRequestDataBean!.id!);
-            Navigator.pop(view.context);
-            passReloadByEventPath(isRefresh: true);
-            view.provider.unlinkDate = DateTime.now();
-            // view.provider.unlinkStatus = S.current.unlinkStatus;
-            view.provider.unlinkReason.clear();
-          }else{
-            view.closeProgress();
-          }
-        },
-        onError: (code, msg) {
-          Log.d(msg);
-          if(code == ErrorStatus.UNKNOWN_ERROR)
-            view.provider.internetStatus = false;
-          view.closeProgress();
-          if(code == ErrorStatus.UNAUTHORIZED)
-            showDialog( context: view.context,builder: (_)=>
-                LoginRequiredDialog( message: S.of(view.context)!.sessionTimeoutPleaseLogin),barrierDismissible: false);
-        },
-      );
-    });
+        endPoint: Api.doAddCommentToUnitRequestApiCall,
+        params: bodyParams,
+        options: Options(headers: await _authHeader()), onSuccess: (data) {
+      Navigator.pop(view.context);
+      view.showToasts(S.of(view.context).commentAdded, 'success');
+      getUnitRequestDetailsDataApiCall(unitID);
+    }, onError: _handleError);
   }
 
-  Future renewUnitLinkRequestApiCall(FormData bodyParams,int unitID) async {
-    Map<String, dynamic> header = Map();
-    await Prefs.getUserToken.then((token) {
-      header['Authorization'] = "Bearer $token";
-    });
-    view.showProgress(isDismiss: false);
+  /// Unlinks the unit; closes the sheet on success.
+  Future<void> unlinkUnitRequestApiCall(Map<String, dynamic> params) async {
+    await requestFutureData<GeneralResponse>(
+      Method.post,
+      endPoint: Api.unlinkUnitRequestDetailsApiCall,
+      options: Options(headers: await _authHeader()),
+      params: params,
+      onSuccess: (data) {
+        Navigator.pop(view.context);
+        view.showToasts(S.of(view.context).unitRequestUnlinked, "success");
+        view.provider.unlinkDate = DateTime.now();
+        view.provider.unlinkReason.clear();
+        passReloadByEventPath(isRefresh: true);
+        getUnitRequestDetailsDataApiCall(view.widget.unitRequestDataBean!.id!);
+      },
+      onError: _handleError,
+    );
+  }
+
+  /// Renews the link request; closes the sheet and shows a confirmation.
+  Future<void> renewUnitLinkRequestApiCall(FormData bodyParams, int unitID) async {
     await requestFutureData<GeneralResponse>(Method.post,
         endPoint: Api.renewUnitLinkRequestApiCall,
         params: bodyParams,
-        options: Options(headers: header), onSuccess: (data) {
-          view.closeProgress();
-          if (data != null) {
-            if (data.status == "success") {
-              showDialog(
-                context: view.context,
-                builder: (context) => AlertDialog(
-                  insetPadding: EdgeInsets.all(20),
-                  contentPadding: EdgeInsets.all(16),
-                  backgroundColor: MColors.whiteE,
-                  elevation: 0,
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(ImageUtils.getSVGPath("done")),
-                      Gaps.vGap16,
-                      Text(S.current!.thankYouForSubmittingYourRequest,
-                          style: MTextStyles.textMain16.copyWith(
-                            color: MColors.black,
-                          )),
-                      Gaps.vGap8,
-                      Text(
-                        S.current!.OneOfOurCustomerServices,
-                        style: MTextStyles.textSubtitle,
-                        textAlign: TextAlign.center,
-                      ),
-                      Gaps.vGap30,
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          view.provider.contractNo.clear();
-                          view.provider.endDate = DateTime.now();
-                          view.provider.contractImg = File('');
-                          view.provider.identityImg = File('');
-                          getUnitRequestDetailsDataApiCall(unitID);
-                          Navigator.pop(context);
-                          passReloadByEventPath(isRefresh: true);
-                        },
-                        child: Text(
-                          S.current!.backToHome,
-                          style: MTextStyles.textWhite14.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        style: ButtonStyle(
-                            backgroundColor: MaterialStateProperty.all<Color>(MColors.primary_color),
-                            elevation: MaterialStatePropertyAll(0),
-                            shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            )),
-                            padding: MaterialStateProperty.all<EdgeInsets>(
-                                EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w))),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            } else if (data.status == "fail") {
-              view.showToasts(data.message!, 'error');
-            }
-          }
-        }, onError: (code, msg) {
-          view.closeProgress();
-          if (code == 422) {
-            view.showToasts(S.current!.anErrorOccurredTryAgainLater, 'warning');
-          } else {
-            view.showToasts(S.current!.anErrorOccurredTryAgainLater, 'error');
-          }
-        });
+        options: Options(headers: await _authHeader()), onSuccess: (data) {
+      if (data.status == "fail") {
+        view.showToasts(data.message ?? S.of(view.context).anErrorOccurredTryAgainLater, 'error');
+        return;
+      }
+      Navigator.pop(view.context);
+      view.provider.contractNo.clear();
+      view.provider.renewNotes.clear();
+      view.provider.endDate = DateTime.now();
+      view.provider.contractImg = File('');
+      view.provider.identityImg = File('');
+      showDialog(
+        context: view.context,
+        builder: (context) => AlertDialog(
+          insetPadding: EdgeInsets.all(20),
+          contentPadding: EdgeInsets.all(16),
+          backgroundColor: AppUi.surface(context),
+          elevation: 0,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(ImageUtils.getSVGPath("done")),
+              Gaps.vGap16,
+              Text(S.current.thankYouForSubmittingYourRequest,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppUi.valueText(context))),
+              Gaps.vGap8,
+              Text(
+                S.current.OneOfOurCustomerServices,
+                style: TextStyle(fontSize: 13, color: AppUi.labelText(context)),
+                textAlign: TextAlign.center,
+              ),
+              Gaps.vGap30,
+              AppButton(
+                label: S.current.backToHome,
+                showLoader: false,
+                onPressed: () {
+                  Navigator.pop(context);
+                  getUnitRequestDetailsDataApiCall(unitID);
+                  passReloadByEventPath(isRefresh: true);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    }, onError: (code, msg) {
+      if (code == 422) {
+        view.showToasts(msg?.toString().isNotEmpty == true ? msg.toString() : S.current.anErrorOccurredTryAgainLater, 'warning');
+      } else {
+        _handleError(code, msg);
+      }
+    });
   }
-
 
   void passReloadByEventPath({bool? isRefresh,}) {
     EventBus eventBus = EventBusUtils.getInstance();

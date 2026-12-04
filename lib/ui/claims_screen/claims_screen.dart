@@ -6,7 +6,8 @@ import 'package:Cliamizer/ui/claims_screen/widgets/all_claims.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/build_date_picker.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/build_description_field.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/build_drop_time.dart';
-import 'package:Cliamizer/ui/claims_screen/widgets/build_file_picker.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/building_grid.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/categories_grid.dart';
 import 'package:Cliamizer/ui/claims_screen/widgets/claim_type_grid.dart';
@@ -25,13 +26,11 @@ import '../../CommonUtils/model_eventbus/EventBusUtils.dart';
 import '../../CommonUtils/model_eventbus/ReloadClaimsEevet.dart';
 import '../../app_widgets/app_headline.dart';
 import '../../app_widgets/custom_stepper.dart' as appStepper;
-import '../../app_widgets/image_loader.dart';
 import '../../generated/l10n.dart';
 import '../../res/colors.dart';
 import '../../res/gaps.dart';
 import '../../res/setting.dart';
 import '../../res/styles.dart';
-import '../claims_details_screen/widgets/files_widgets.dart';
 import 'ClaimsPresenter.dart';
 
 class ClaimsScreen extends StatefulWidget {
@@ -80,7 +79,10 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
   void dispose() {
     super.dispose();
     provider.homeFilter = '';
-    provider.reset();
+    // Reset after the widget tree is unlocked (notifying listeners during
+    // dispose throws "setState() called when widget tree was locked").
+    final p = provider;
+    Future.microtask(p.reset);
   }
 
   // ─── Validates all selected files. Returns true if all are within limit. ──
@@ -123,135 +125,46 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
     super.build(context);
     mPresenter.view.closeProgress();
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Consumer<ClaimsProvider>(
-        builder: (context, pr, child) => Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 60, 16, 0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    borderRadius: BorderRadius.circular(8)),
-                padding: EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-                child: Column(
-                  children: [
-                    AppHeadline(title: S.of(context).claimManagement),
-                    Gaps.vGap16,
-                    Container(
-                      alignment: Alignment.center,
-                      height: 120,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        scrollDirection: Axis.horizontal,
-                        itemCount: cardTitles.length,
-                        itemBuilder: (context, pageIndex) {
-                          return GestureDetector(
-                            onTap: () {
-                              pr.selectedIndex = pageIndex;
-                            },
-                            child: Card(
-                              elevation: .5,
-                              shadowColor: MColors.dividerColor,
-                              color: pr.selectedIndex == pageIndex
-                                  ? MColors.primary_color
-                                  : Colors.white,
-                              child: Container(
-                                width: 50.sp,
-                                height: 120.sp,
-                                padding: EdgeInsets.all(10),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    SvgPicture.asset(
-                                      ImageUtils.getSVGPath(cardImages[pageIndex]),
-                                      color: pr.selectedIndex == pageIndex
-                                          ? Colors.white
-                                          : MColors.primary_color,
-                                    ),
-                                    SizedBox(height: 10.sp),
-                                    SizedBox(
-                                      width: 100.sp,
-                                      child: Text(
-                                        cardTitles[pageIndex],
-                                        style: MTextStyles.textMainLight14.copyWith(
-                                            color: pr.selectedIndex == pageIndex
-                                                ? Colors.white
-                                                : MColors.light_text_color,
-                                            fontSize: 15.sp),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+      backgroundColor: AppUi.page(context),
+      body: SafeArea(
+        bottom: false,
+        child: Consumer<ClaimsProvider>(
+          builder: (context, pr, child) => Padding(
+            padding: const EdgeInsets.fromLTRB(AppUi.pagePadding, AppUi.pagePadding, AppUi.pagePadding, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionTitle(S.of(context).claimManagement),
+                const SizedBox(height: AppUi.gap),
+                AppTabCards(
+                  selected: pr.selectedIndex,
+                  onSelected: (i) => pr.selectedIndex = i,
+                  items: [
+                    for (var i = 0; i < cardTitles.length; i++)
+                      AppTabItem(
+                        title: cardTitles[i],
+                        iconBuilder: (c) => SvgPicture.asset(ImageUtils.getSVGPath(cardImages[i]), color: c, height: 22),
                       ),
-                    )
                   ],
                 ),
-              ),
-              Gaps.vGap12,
-              Visibility(
-                visible: pr.selectedIndex != 0,
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(8)),
-                  padding: EdgeInsets.all(12),
-                  margin: EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: 10.w,
-                          child: TextFormField(
-                            style: MTextStyles.textDark14,
-                            controller: pr.searchController,
-                            decoration: InputDecoration(
-                              hintText: S.current.search,
-                              hintStyle: MTextStyles.textGray14,
-                              border: OutlineInputBorder(
-                                  borderSide: BorderSide.none,
-                                  borderRadius: BorderRadius.circular(8)),
-                              contentPadding: EdgeInsets.zero,
-                              filled: true,
-                              fillColor: Color(0xffF7F7F7),
-                              prefixIcon: GestureDetector(
-                                child: Icon(CupertinoIcons.search,
-                                    color: MColors.primary_light_color),
-                                onTap: () => mPresenter.getClaims(),
-                              ),
-                              suffixIcon: GestureDetector(
-                                child: Icon(Icons.cancel_rounded,
-                                    color: MColors.primary_light_color),
-                                onTap: () {
-                                  pr.searchController.clear();
-                                  mPresenter.getClaims();
-                                },
-                              ),
-                            ),
-                            onFieldSubmitted: (_) => mPresenter.getClaims(),
-                            onChanged: (value) => pr.searchValue = value,
-                          ),
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: AppUi.gap),
+                if (pr.selectedIndex != 0) ...[
+                  AppSearchField(
+                    controller: pr.searchController,
+                    onSearch: () => mPresenter.getClaims(),
+                    onChanged: (value) => pr.searchValue = value,
                   ),
+                  const SizedBox(height: AppUi.gap),
+                ],
+                Expanded(
+                  child: pr.selectedIndex == 0
+                      ? pr.isStepsFinished
+                          ? _buildReviewStep(context, pr)
+                          : _buildStepperStep(context, pr)
+                      : AllClaims(presenter: mPresenter, provider: pr),
                 ),
-              ),
-              Expanded(
-                child: pr.selectedIndex == 0
-                    ? pr.isStepsFinished
-                    ? _buildReviewStep(context, pr)
-                    : _buildStepperStep(context, pr)
-                    : AllClaims(presenter: mPresenter, provider: pr),
-              )
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -263,211 +176,115 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
     return ext.endsWith('.jpg') || ext.endsWith('.jpeg') || ext.endsWith('.png');
   }
 
-  // ─── Review / Summary screen ───────────────────────────────────────────────
+  // --- Review / Summary screen ---------------------------------------------
+  List<File> _selectedFiles(ClaimsProvider pr) => [
+        if (pr.file.path.isNotEmpty) pr.file,
+        ...pr.imageFiles.map((x) => File(x.path)),
+      ];
+
+  Future<void> _submitClaim(ClaimsProvider pr) async {
+    if (!_validateFileSizes(pr)) return;
+    final formData = FormData();
+    final files = _selectedFiles(pr);
+    for (var i = 0; i < files.length; i++) {
+      final path = files[i].path;
+      if (isImage(path)) {
+        final compressed = await mPresenter.compressFile(files[i]);
+        formData.files.add(MapEntry(
+          'file[$i]',
+          compressed != null
+              ? MultipartFile.fromBytes(compressed, filename: AttachmentRules.fileName(path))
+              : await MultipartFile.fromFile(path, filename: AttachmentRules.fileName(path)),
+        ));
+      } else {
+        formData.files.addAll(await buildMultipartFiles([files[i]], (_) => 'file[$i]'));
+      }
+    }
+    formData.fields.addAll([
+      MapEntry("unit_id", (selectedUnitId == 0 ? provider.selectedUnitIndex : selectedUnitId).toString()),
+      MapEntry("category_id", selectedCategoryId.toString()),
+      MapEntry("sub_category_id", selectedSubCategoryId.toString()),
+      MapEntry("claim_type_id", selectedTypeId.toString()),
+      MapEntry("description", provider.description.text),
+      MapEntry(
+        "available_date",
+        provider.selectedDate != ''
+            ? DateFormat('yyyy-MM-dd', 'en').format(provider.selectedDate)
+            : DateFormat('yyyy-MM-dd', 'en').format(DateTime.now()),
+      ),
+      MapEntry("available_time", provider.selectedTimeValue.toString()),
+    ]);
+    await mPresenter.postClaimRequestApiCall(formData);
+  }
+
   Widget _buildReviewStep(BuildContext context, ClaimsProvider pr) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 2.w, horizontal: 4.w),
-      margin: EdgeInsets.symmetric(vertical: 2.w),
-      decoration:
-      BoxDecoration(color: MColors.white, borderRadius: BorderRadius.circular(8)),
-      child: ListView(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+    final files = _selectedFiles(pr);
+    final date = pr.selectedDate == ''
+        ? DateFormat('yyyy-MM-dd', 'en').format(DateTime.now())
+        : Setting.mobileLanguage.value == Locale("en")
+            ? _dateFormatEN.format(pr.selectedDate)
+            : _dateFormatAR.format(pr.selectedDate);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppUi.pagePadding),
+      children: [
+        Text(S.of(context).newClaimsDetails,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppUi.titleRed(context))),
+        const SizedBox(height: AppUi.gap),
+        InfoCard(
+          child: Column(
             children: [
-              Text(S.of(context).newClaimsDetails, style: MTextStyles.textMain14),
+              InfoRow(label: S.of(context).yourBuilding, value: pr.selectedBuilding),
+              InfoRow(label: S.of(context).yourUnit, value: pr.selectedUnit),
+              InfoRow(label: S.of(context).claimCategory, value: pr.selectedCategory),
+              InfoRow(label: S.of(context).claimSubCategory, value: pr.selectedSubCategory),
+              InfoRow(label: S.of(context).claimType, value: pr.selectedType),
+              InfoRow(label: S.of(context).availableTime, value: '$date ${pr.selectedTimeValue ?? ''}'),
             ],
           ),
-          Gaps.vGap12,
-          _reviewRow(S.of(context).yourBuilding, pr.selectedBuilding),
-          Gaps.vGap12,
-          _reviewRow(S.of(context).yourUnit, pr.selectedUnit),
-          Gaps.vGap12,
-          _reviewRow(S.of(context).claimCategory, pr.selectedCategory),
-          Gaps.vGap12,
-          _reviewRow(S.of(context).claimSubCategory, pr.selectedSubCategory),
-          Gaps.vGap12,
-          _reviewRow(S.of(context).claimType, pr.selectedType),
-          Gaps.vGap12,
-          _reviewRow(
-            S.of(context).availableTime,
-            "${pr.selectedDate == '' ? DateFormat('yyyy-MM-dd', 'en').format(DateTime.now()) : Setting.mobileLanguage.value == Locale("en") ? _dateFormatEN.format(pr.selectedDate) : _dateFormatAR.format(pr.selectedDate)}\n${pr.selectedTimeValue}",
-          ),
-          Visibility(
-            visible: pr.description.text.isNotEmpty,
-            child: Container(
-              margin: EdgeInsets.only(top: 24),
-              child: _reviewRow(S.of(context).description, pr.description.text),
-            ),
-          ),
-          Gaps.vGap12,
-          Consumer<ClaimsProvider>(
-            builder: (context, provider, child) {
-              final hasCamera = provider.file.path.isNotEmpty;
-              final hasGallery = provider.imageFiles.isNotEmpty;
-              final total = provider.imageFiles.length + (hasCamera ? 1 : 0);
-
-              if (!hasCamera && !hasGallery) {
-                return Text(S.of(context)!.noFiles);
-              }
-
-              return SizedBox(
-                height: 74,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: total,
-                  itemBuilder: (context, index) {
-                    if (hasCamera && index == 0) {
-                      return _buildImageItem(context, provider.file.path);
-                    }
-                    final adjustedIndex = hasCamera ? index - 1 : index;
-                    return _buildImageItem(
-                        context, provider.imageFiles[adjustedIndex].path);
-                  },
-                ),
-              );
-            },
-          ),
-          Gaps.vGap30,
-          Row(
-            children: [
-              // ── Back button ───────────────────────────────────────────────
-              Container(
-                width: 30.w,
-                margin: EdgeInsets.symmetric(vertical: 3.w),
-                child: ElevatedButton(
-                  onPressed: () => pr.isStepsFinished = !pr.isStepsFinished,
-                  child: Text(S.of(context).back,
-                      style: MTextStyles.textMain14
-                          .copyWith(fontWeight: FontWeight.w700)),
-                  style: ButtonStyle(
-                    backgroundColor: MaterialStateProperty.all(MColors.white),
-                    elevation: MaterialStatePropertyAll(0),
-                    shape: MaterialStateProperty.all(RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        side: BorderSide(color: MColors.primary_color))),
-                    padding: MaterialStateProperty.all(
-                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w)),
-                  ),
-                ),
-              ),
-              SizedBox(width: 25),
-              // ── Confirm button (with file-size validation) ────────────────
-              Container(
-                width: 30.w,
-                margin: EdgeInsets.symmetric(vertical: 3.w),
-                child: ElevatedButton(
-                  onPressed: () async {
-                    // ✅ Validate file sizes BEFORE doing anything else
-                    if (!_validateFileSizes(pr)) return;
-
-                    final formData = FormData();
-
-                    if (pr.imageFiles.isNotEmpty) {
-                      for (var i = 0; i < pr.imageFiles.length; i++) {
-                        String path = pr.imageFiles[i].path;
-                        if (isImage(path)) {
-                          final compressedBytes = await mPresenter.compressFile(File(path));
-                          formData.files.add(MapEntry(
-                            'file[$i]',
-                            MultipartFile.fromBytes(compressedBytes!, filename: path.split('/').last),
-                          ));
-                        } else {
-                          formData.files.add(MapEntry(
-                            'file[$i]',
-                            await MultipartFile.fromFile(path, filename: path.split('/').last),
-                          ));
-                        }
-                      }
-                      formData.fields.add(MapEntry("unit_id", selectedUnitId.toString()));
-                      formData.fields.add(MapEntry("category_id", selectedCategoryId.toString()));
-                      formData.fields.add(MapEntry("sub_category_id", selectedSubCategoryId.toString()));
-                      formData.fields.add(MapEntry("claim_type_id", selectedTypeId.toString()));
-                      formData.fields.add(MapEntry("description", provider.description.text));
-                      formData.fields.add(MapEntry(
-                        "available_date",
-                        provider.selectedDate != ''
-                            ? DateFormat('yyyy-MM-dd', 'en').format(provider.selectedDate)
-                            : DateFormat('yyyy-MM-dd', 'en').format(DateTime.now()),
-                      ));
-                      formData.fields.add(MapEntry("available_time", provider.selectedTimeValue));
-                      mPresenter.postClaimRequestApiCall(formData);
-                    } else if (pr.file.path != '') {
-                      String path = pr.file.path;
-                      FormData fd;
-                      if (isImage(path)) {
-                        final compressedBytes = await mPresenter.compressFile(pr.file);
-                        fd = FormData.fromMap({
-                          "file[0]": MultipartFile.fromBytes(compressedBytes!, filename: path.split('/').last),
-                          "unit_id": selectedUnitId == 0 ? provider.selectedUnitIndex : selectedUnitId,
-                          "category_id": selectedCategoryId,
-                          "sub_category_id": selectedSubCategoryId,
-                          "claim_type_id": selectedTypeId,
-                          "description": provider.description.text,
-                          "available_date": provider.selectedDate != ''
-                              ? DateFormat('yyyy-MM-dd', 'en').format(provider.selectedDate)
-                              : DateFormat('yyyy-MM-dd', 'en').format(DateTime.now()),
-                          "available_time": provider.selectedTimeValue,
-                        });
-                      } else {
-                        fd = FormData.fromMap({
-                          "file[0]": await MultipartFile.fromFile(path, filename: path.split('/').last),
-                          "unit_id": selectedUnitId == 0 ? provider.selectedUnitIndex : selectedUnitId,
-                          "category_id": selectedCategoryId,
-                          "sub_category_id": selectedSubCategoryId,
-                          "claim_type_id": selectedTypeId,
-                          "description": provider.description.text,
-                          "available_date": provider.selectedDate != ''
-                              ? DateFormat('yyyy-MM-dd', 'en').format(provider.selectedDate)
-                              : DateFormat('yyyy-MM-dd', 'en').format(DateTime.now()),
-                          "available_time": provider.selectedTimeValue,
-                        });
-                      }
-                      mPresenter.postClaimRequestApiCall(fd);
-                    } else {
-                      final fd = FormData.fromMap({
-                        "unit_id": selectedUnitId == 0
-                            ? provider.selectedUnitIndex
-                            : selectedUnitId,
-                        "category_id": selectedCategoryId,
-                        "sub_category_id": selectedSubCategoryId,
-                        "claim_type_id": selectedTypeId,
-                        "description": provider.description.text,
-                        "available_date": provider.selectedDate != null
-                            ? DateFormat('yyyy-MM-dd', 'en')
-                            .format(provider.selectedDate)
-                            : DateFormat('yyyy-MM-dd', 'en').format(DateTime.now()),
-                        "available_time": provider.selectedTimeValue,
-                      });
-                      mPresenter.postClaimRequestApiCall(fd);
-                    }
-                  },
-                  child: Text(S.of(context)!.confirm,
-                      style: MTextStyles.textWhite12
-                          .copyWith(fontWeight: FontWeight.w700)),
-                  style: ButtonStyle(
-                    backgroundColor:
-                    MaterialStateProperty.all(MColors.primary_color),
-                    elevation: MaterialStatePropertyAll(0),
-                    shape: MaterialStateProperty.all(RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8))),
-                    padding: MaterialStateProperty.all(
-                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w)),
-                  ),
-                ),
-              ),
-            ],
+        ),
+        if (pr.description.text.isNotEmpty) ...[
+          SectionTitle(S.of(context).description),
+          const SizedBox(height: 8),
+          InfoCard(
+            child: Text(pr.description.text, style: TextStyle(fontSize: 14, color: AppUi.valueText(context))),
           ),
         ],
-      ),
+        SectionTitle(S.of(context).imagesAndDocuments),
+        const SizedBox(height: 8),
+        InfoCard(
+          child: files.isEmpty
+              ? Text(S.of(context).noFiles, style: TextStyle(fontSize: 13, color: AppUi.labelText(context)))
+              : Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: files.map((f) => _buildImageItem(context, f.path)).toList(),
+                ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: AppOutlinedButton(
+                label: S.of(context).back,
+                onPressed: () => pr.isStepsFinished = !pr.isStepsFinished,
+              ),
+            ),
+            const SizedBox(width: AppUi.gap),
+            Expanded(
+              child: AppButton(label: S.of(context).confirm, onPressed: () => _submitClaim(pr)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   // ─── Stepper screen ────────────────────────────────────────────────────────
   Widget _buildStepperStep(BuildContext context, ClaimsProvider pr) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 20),
-      margin: EdgeInsets.symmetric(vertical: 2.w),
+      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
       decoration: BoxDecoration(
           color: Theme.of(context).scaffoldBackgroundColor,
           borderRadius: BorderRadius.circular(8)),
@@ -509,9 +326,9 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
           Gaps.vGap12,
           Expanded(
             child: Theme(
-              data: ThemeData(
+              data: Theme.of(context).copyWith(
                   canvasColor: Theme.of(context).scaffoldBackgroundColor,
-                  colorScheme: ColorScheme.light(
+                  colorScheme: Theme.of(context).colorScheme.copyWith(
                       primary: MColors.primary_color, secondary: Colors.teal)),
               child: appStepper.Stepper(
                   elevation: 0,
@@ -520,40 +337,23 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
                   currentStep: pr.currentStep,
                   controlsBuilder: (context, details) {
                     return pr.currentStep != 5
-                        ? SizedBox.shrink()
-                        : Container(
-                      width: 30.w,
-                      margin: EdgeInsets.symmetric(vertical: 3.w),
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (!pr.formKey.currentState!.validate()) return;
-                          if (pr.selectedDate == null &&
-                              pr.selectedTimeValue == null) {
-                            showToasts(
-                                S.of(context).youShouldSelectDateAndTime,
-                                "warning");
-                          } else {
-                            // ✅ Validate file sizes when moving to review
-                            if (!_validateFileSizes(pr)) return;
-                            pr.isStepsFinished = !pr.isStepsFinished;
-                          }
-                        },
-                        child: Text(S.of(context).confirm,
-                            style: MTextStyles.textMain18
-                                .copyWith(fontWeight: FontWeight.w700)),
-                        style: ButtonStyle(
-                          backgroundColor: MaterialStateProperty.all(
-                              MColors.primary_color),
-                          elevation: MaterialStatePropertyAll(0),
-                          shape: MaterialStateProperty.all(
-                              RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8))),
-                          padding: MaterialStateProperty.all(
-                              EdgeInsets.symmetric(
-                                  horizontal: 4.w, vertical: 3.w)),
-                        ),
-                      ),
-                    );
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: AppButton(
+                              label: S.of(context).confirm,
+                              showLoader: false,
+                              onPressed: () {
+                                if (!pr.formKey.currentState!.validate()) return;
+                                if (pr.selectedDate == null && pr.selectedTimeValue == null) {
+                                  showToasts(S.of(context).youShouldSelectDateAndTime, "warning");
+                                } else {
+                                  if (!_validateFileSizes(pr)) return;
+                                  pr.isStepsFinished = !pr.isStepsFinished;
+                                }
+                              },
+                            ),
+                          );
                   },
                   onStepTapped: (step) => pr.currentStep = step,
                   onStepContinue: () =>
@@ -657,22 +457,12 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
                             Gaps.vGap8,
                             BuildDescriptionField(provider: pr),
                             Gaps.vGap8,
-                            BuildFilePicker(provider: pr),
-                            Gaps.vGap8,
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: const Color(0xffDA1414).withOpacity(0.10),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                "${S.current.fileSizeExceeded} (${pr.maxFileSize ?? 5} MB)",
-                                style: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
-                                  color: const Color(0xffDA1414),
-                                  fontSize: 12,
-                                ),
-                              ),
+                            AttachmentPicker(
+                              files: _selectedFiles(pr),
+                              onChanged: (files) {
+                                pr.file = File('');
+                                pr.imageFiles = files.map((f) => XFile(f.path)).toList();
+                              },
                             ),
                           ],
                         ),
@@ -708,40 +498,18 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
   }
 
   Widget _buildImageItem(BuildContext context, String imagePath) {
-    bool isImg = isImage(imagePath);
+    final isImg = isImage(imagePath);
     return GestureDetector(
       onTap: () {
         if (isImg) {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => FullScreenImage(image: imagePath)));
+          Navigator.push(context, MaterialPageRoute(builder: (_) => FullScreenImage(image: imagePath)));
         }
       },
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 2.w),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
         child: isImg
-            ? ImageLoader(
-                imageUrl: imagePath,
-                width: 16.w,
-                height: 16.w,
-              )
-            : Container(
-                width: 16.w,
-                height: 16.w,
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  imagePath.toLowerCase().endsWith('.pdf')
-                      ? Icons.picture_as_pdf
-                      : Icons.videocam,
-                  color: imagePath.toLowerCase().endsWith('.pdf')
-                      ? Colors.red
-                      : Colors.blue,
-                ),
-              ),
+            ? Image.file(File(imagePath), width: 64, height: 64, fit: BoxFit.cover)
+            : PdfTile(name: AttachmentRules.fileName(imagePath)),
       ),
     );
   }

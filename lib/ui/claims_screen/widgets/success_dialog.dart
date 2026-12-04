@@ -11,6 +11,7 @@ import '../../../network/models/claim_request_response.dart';
 import '../../../res/colors.dart';
 import '../../../res/gaps.dart';
 import '../../../res/styles.dart';
+import '../../../app_widgets/ui_kit/ui_kit.dart';
 
 class ClaimCreatedDialog extends StatelessWidget {
   const ClaimCreatedDialog({Key? key,required this.presenter,required this.claimsRequestResponse}) : super(key: key);
@@ -22,7 +23,7 @@ class ClaimCreatedDialog extends StatelessWidget {
       builder: (ctx, pr, w) => AlertDialog(
         insetPadding: EdgeInsets.all(20),
         contentPadding: EdgeInsets.all(16),
-        backgroundColor: MColors.whiteE,
+        backgroundColor: AppUi.surface(context),
         elevation: 0,
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -30,8 +31,9 @@ class ClaimCreatedDialog extends StatelessWidget {
             SvgPicture.asset(ImageUtils.getSVGPath("done")),
             Gaps.vGap16,
             Text(S.of(context)!.thankYouForSubmittingYourRequest,
+                textAlign: TextAlign.center,
                 style: MTextStyles.textMain16.copyWith(
-                  color: MColors.black,
+                  color: AppUi.valueText(context),
                 )),
             Gaps.vGap8,
             // Text(
@@ -41,10 +43,15 @@ class ClaimCreatedDialog extends StatelessWidget {
             // ),
             // Gaps.vGap8,
             Text(
-              '${claimsRequestResponse?.id}'  ,
+              AppUi.ltr(claimsRequestResponse.id)  ,
               style: MTextStyles.textGray14,
               textAlign: TextAlign.center,
             ),
+            // Building guidance (only when the API returns one).
+            if ((claimsRequestResponse.guidanceMessage ?? '').isNotEmpty) ...[
+              Gaps.vGap16,
+              GuidanceNotice(message: claimsRequestResponse.guidanceMessage, margin: EdgeInsets.zero),
+            ],
             Gaps.vGap30,
             ElevatedButton(
               onPressed: () {

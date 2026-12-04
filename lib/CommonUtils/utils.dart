@@ -64,7 +64,7 @@ class Utils {
   static String formatDate(String date){
     String dateTimeString = date;
     DateTime dateTime = DateTime.parse(dateTimeString);
-    String formattedDateString = DateFormat("dd-MM-yyyy | hh:mm a").format(dateTime.toLocal());
+    String formattedDateString = DateFormat("dd-MM-yyyy | hh:mm a", "en").format(dateTime.toLocal()); // same digits as other values
     return formattedDateString;
   }
 
@@ -157,7 +157,7 @@ class Utils {
         return Icon(
           Icons.warning_amber_rounded,
           color: getStatusTypeColorFromString(status),
-          size: 28.sp,
+          size: 44,
         );
       case 'accepted':
       case 'Present':
@@ -167,7 +167,7 @@ class Utils {
         return Icon(
           Icons.done_all_rounded,
           color: getStatusTypeColorFromString(status),
-          size: 28.sp,
+          size: 44,
         );
       case 'rejected':
       case 'refused':
@@ -177,7 +177,7 @@ class Utils {
         return Icon(
           Icons.error_outline_rounded,
           color: getStatusTypeColorFromString(status),
-          size: 28.sp,
+          size: 44,
         );
       default:
         return Image.asset(

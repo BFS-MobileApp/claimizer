@@ -27,6 +27,8 @@ import '../../CommonUtils/model_eventbus/EventBusUtils.dart';
 import '../../CommonUtils/model_eventbus/ProfileEvent.dart';
 import '../../CommonUtils/model_eventbus/ReloadHomeEevet.dart';
 import '../../app_widgets/image_loader.dart';
+import '../../app_widgets/ui_kit/ui_kit.dart';
+import '../units_screen/units_provider.dart';
 import '../../generated/l10n.dart';
 import '../../res/colors.dart';
 import '../unit_request_details_screen/UnitDetailsScreen.dart';
@@ -97,6 +99,22 @@ class HomeScreenState extends BaseState<HomeScreen, HomePresenter>
     super.initState();
   }
 
+
+  /// Dashboard shortcut -> Claims tab, "Add New Claim" form.
+  void _openNewClaim() {
+    claimsProvider.homeFilter = '';
+    claimsProvider.isStepsFinished = false;
+    claimsProvider.selectedIndex = 0;
+    mainProvider.tabController.index = 1;
+  }
+
+  /// Dashboard shortcut -> Units tab, "Add Your Unit" (new link request).
+  void _openNewLinkRequest() {
+    final units = context.read<UnitProvider>();
+    units.autoRedirectChecked = true;
+    units.selectedIndex = UnitProvider.tabAddUnit;
+    mainProvider.tabController.index = 2;
+  }
 
   @override
   void dispose() {
@@ -201,9 +219,18 @@ class HomeScreenState extends BaseState<HomeScreen, HomePresenter>
                     ],
                   ),
                 ),
-                const SizedBox(
-                  height: 10,
+                const SizedBox(height: AppUi.gap),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: AppButton(
+                    label: S.of(context).createNewClaim,
+                    icon: Icons.add_box_rounded,
+                    color: AppUi.red,
+                    showLoader: false,
+                    onPressed: _openNewClaim,
+                  ),
                 ),
+                const SizedBox(height: AppUi.gap),
                 AppHeadline(
                   title: S.of(context)!.statisticsForYourClaims,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -239,7 +266,18 @@ class HomeScreenState extends BaseState<HomeScreen, HomePresenter>
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppUi.gap),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: AppButton(
+                    label: S.of(context).createNewLinkRequest,
+                    icon: Icons.add_home_rounded,
+                    color: AppUi.blue,
+                    showLoader: false,
+                    onPressed: _openNewLinkRequest,
+                  ),
+                ),
+                const SizedBox(height: AppUi.gap),
                 Visibility(
                   visible: provider.rememberThatList.isNotEmpty,
                   child: Column(
@@ -248,7 +286,7 @@ class HomeScreenState extends BaseState<HomeScreen, HomePresenter>
                       AppHeadline(title: S.of(context).rememberThat, padding: const EdgeInsets.symmetric(horizontal: 20)),
                       const SizedBox(height: 18),
                       Container(
-                        height: 18.h,
+                        height: 124, // fixed: the cards inside have a fixed layout
                         child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemBuilder: (_, index) =>

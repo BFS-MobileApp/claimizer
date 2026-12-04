@@ -20,15 +20,22 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
+  static String m0(email) =>
+      "A verification email has been sent to ${email}. Once you verify it, you can use this email.";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "History": MessageLookupByLibrary.simpleMessage("History"),
     "OneOfOurCustomerServices": MessageLookupByLibrary.simpleMessage(
       "One Of Out Customer Services",
     ),
+    "accountAlreadyActivated": MessageLookupByLibrary.simpleMessage(
+      "This account is already activated. Please log in with your email.",
+    ),
     "accountCreated": MessageLookupByLibrary.simpleMessage("Account Created"),
     "addComment": MessageLookupByLibrary.simpleMessage("Add Comment"),
     "addNewClaim": MessageLookupByLibrary.simpleMessage("Add New Claim"),
+    "addYourUnit": MessageLookupByLibrary.simpleMessage("Add Your Unit"),
     "allAttachment": MessageLookupByLibrary.simpleMessage("All Attachments"),
     "allClaims": MessageLookupByLibrary.simpleMessage("All Claims"),
     "allFiles": MessageLookupByLibrary.simpleMessage("All Files"),
@@ -38,6 +45,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "anErrorOccurredTryAgainLater": MessageLookupByLibrary.simpleMessage(
       "An Error Occurred Try Again Later",
     ),
+    "appTitle": MessageLookupByLibrary.simpleMessage("Claimizer"),
     "ar": MessageLookupByLibrary.simpleMessage("Ar"),
     "areNotConnectedToBuilding": MessageLookupByLibrary.simpleMessage(
       "Are Not Connected To Building",
@@ -62,14 +70,24 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "backToHome": MessageLookupByLibrary.simpleMessage("Back To Home"),
     "basicInfo": MessageLookupByLibrary.simpleMessage("Basic Info"),
+    "beFalconSolutions": MessageLookupByLibrary.simpleMessage(
+      "Be Falcon Solutions",
+    ),
     "buildingName": MessageLookupByLibrary.simpleMessage("Building"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "cancelClaim": MessageLookupByLibrary.simpleMessage("Cancel Claim"),
+    "cancelClaimWarning": MessageLookupByLibrary.simpleMessage(
+      "Are you sure you want to cancel this claim? This action cannot be undone.",
+    ),
+    "cancelThisClaim": MessageLookupByLibrary.simpleMessage(
+      "Cancel This Claim?",
+    ),
     "canceled": MessageLookupByLibrary.simpleMessage("Canceled"),
     "cancelledClaims": MessageLookupByLibrary.simpleMessage("Cancelled Claims"),
     "checkYourInternet": MessageLookupByLibrary.simpleMessage(
       "check Your Internet",
     ),
+    "chooseFile": MessageLookupByLibrary.simpleMessage("Choose File"),
     "chooseFromGallery": MessageLookupByLibrary.simpleMessage(
       "Choose from Gallery",
     ),
@@ -81,15 +99,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "claimDeleted": MessageLookupByLibrary.simpleMessage("Claim Deleted"),
     "claimDetails": MessageLookupByLibrary.simpleMessage("Claim Details"),
     "claimManagement": MessageLookupByLibrary.simpleMessage("Claim Management"),
+    "claimNumber": MessageLookupByLibrary.simpleMessage("Claim #"),
     "claimStatus": MessageLookupByLibrary.simpleMessage("Claim Status"),
     "claimSubCategory": MessageLookupByLibrary.simpleMessage(
       "Claim sub category",
     ),
     "claimType": MessageLookupByLibrary.simpleMessage("Claim type"),
+    "claimUpdate": MessageLookupByLibrary.simpleMessage("Claim Update"),
     "claims": MessageLookupByLibrary.simpleMessage("Claims"),
     "claimsRequests": MessageLookupByLibrary.simpleMessage("Claims Requests"),
     "clientId": MessageLookupByLibrary.simpleMessage("Client ID"),
     "closeClaim": MessageLookupByLibrary.simpleMessage("Close Claim"),
+    "closeClaimWarning": MessageLookupByLibrary.simpleMessage(
+      "Are you sure you want to close this claim? This action cannot be undone.",
+    ),
+    "closeThisClaim": MessageLookupByLibrary.simpleMessage("Close This Claim?"),
     "closedClaims": MessageLookupByLibrary.simpleMessage("Closed Claims"),
     "comment": MessageLookupByLibrary.simpleMessage("Comment"),
     "commentAdded": MessageLookupByLibrary.simpleMessage("Comment Added"),
@@ -98,14 +122,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "companyName": MessageLookupByLibrary.simpleMessage("Company"),
     "completedClaims": MessageLookupByLibrary.simpleMessage("Completed Claims"),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirm"),
+    "confirmEmail": MessageLookupByLibrary.simpleMessage("Confirm Email"),
     "confirmPassword": MessageLookupByLibrary.simpleMessage("Confirm Password"),
     "confirmRenewDialog": MessageLookupByLibrary.simpleMessage(
       "Confirm Renew Dialog",
     ),
     "confirmation": MessageLookupByLibrary.simpleMessage("Confirmation &Save"),
+    "continueText": MessageLookupByLibrary.simpleMessage("CONTINUE"),
     "continueWithApple": MessageLookupByLibrary.simpleMessage(
       "Continue With Apple",
     ),
+    "contractCopy": MessageLookupByLibrary.simpleMessage("Contract Copy"),
     "contractEndDate": MessageLookupByLibrary.simpleMessage(
       "Contract End Date",
     ),
@@ -116,6 +143,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "contractQuery": MessageLookupByLibrary.simpleMessage("Contract Query"),
     "contractStartDate": MessageLookupByLibrary.simpleMessage(
       "Contract Start Date",
+    ),
+    "createNewClaim": MessageLookupByLibrary.simpleMessage("Create New Claim"),
+    "createNewLinkRequest": MessageLookupByLibrary.simpleMessage(
+      "Add New Unit",
     ),
     "createdAt": MessageLookupByLibrary.simpleMessage("Created At"),
     "darkMode": MessageLookupByLibrary.simpleMessage("Dark Mode"),
@@ -148,9 +179,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "emailNotifications": MessageLookupByLibrary.simpleMessage(
       "Email Notifications",
     ),
+    "emailOrUsername": MessageLookupByLibrary.simpleMessage(
+      "Email or username",
+    ),
+    "emailOrUsernameRequired": MessageLookupByLibrary.simpleMessage(
+      "Email or username is required",
+    ),
     "emailisnotvalid": MessageLookupByLibrary.simpleMessage("Email is invalid"),
     "emailisrequired": MessageLookupByLibrary.simpleMessage(
       "Email is required",
+    ),
+    "emailsDoNotMatch": MessageLookupByLibrary.simpleMessage(
+      "Emails do not match",
     ),
     "emergencyContacts": MessageLookupByLibrary.simpleMessage(
       "Emergency Contacts",
@@ -164,20 +204,60 @@ class MessageLookup extends MessageLookupByLibrary {
     "enterContractNoAndEndDate": MessageLookupByLibrary.simpleMessage(
       "Enter contract no and end date",
     ),
+    "enterContractNoHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Contract No Here",
+    ),
+    "enterContractNumberHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Your Contract Number Here",
+    ),
+    "enterContractStartDateHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Contract Start Date",
+    ),
     "enterMissingData": MessageLookupByLibrary.simpleMessage(
       "Enter Missing Data",
+    ),
+    "enterNewEmail": MessageLookupByLibrary.simpleMessage(
+      "Enter your new email",
+    ),
+    "enterRenewNotesHere": MessageLookupByLibrary.simpleMessage(
+      "Enter your Renew Notes Here",
+    ),
+    "enterUnlinkReasonHere": MessageLookupByLibrary.simpleMessage(
+      "Enter your Unlink Reason Here",
     ),
     "enterYourEmailAndInstructionsWillBeSentToYou":
         MessageLookupByLibrary.simpleMessage(
           "Enter your Email and instructions will be sent to you!",
         ),
+    "enterYourEmailHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Your Email Here",
+    ),
+    "enterYourMobileHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Your Tenant Mobile Here",
+    ),
+    "enterYourNationalIdHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Your National ID / Trade License Here",
+    ),
     "enterYourNotesInCommentField": MessageLookupByLibrary.simpleMessage(
       "Enter your notes in comment field",
     ),
+    "enterYourPassportHere": MessageLookupByLibrary.simpleMessage(
+      "Enter Your Passport Number Here",
+    ),
+    "enterYourUpdateHere": MessageLookupByLibrary.simpleMessage(
+      "Enter your update here",
+    ),
     "evening": MessageLookupByLibrary.simpleMessage("Evening"),
     "existingUnit": MessageLookupByLibrary.simpleMessage("My Units"),
+    "feedback": MessageLookupByLibrary.simpleMessage("Feedback"),
+    "fieldRequired": MessageLookupByLibrary.simpleMessage(
+      "This field is required",
+    ),
     "fileSizeExceeded": MessageLookupByLibrary.simpleMessage(
       "File size must not exceed",
+    ),
+    "fileTooLarge": MessageLookupByLibrary.simpleMessage(
+      "File is larger than 5 MB",
     ),
     "fillAllFields": MessageLookupByLibrary.simpleMessage(
       "Fill All Fields As In Your Tenancy Contract",
@@ -189,11 +269,22 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "from": MessageLookupByLibrary.simpleMessage("- From"),
     "fromGallery": MessageLookupByLibrary.simpleMessage("From Gallery"),
+    "fromLabel": MessageLookupByLibrary.simpleMessage("From"),
     "getStarted": MessageLookupByLibrary.simpleMessage("Get Started"),
     "help": MessageLookupByLibrary.simpleMessage("Help"),
     "home": MessageLookupByLibrary.simpleMessage("Home"),
+    "howWouldYouRateOurService": MessageLookupByLibrary.simpleMessage(
+      "How Would You Rate Our Service?",
+    ),
+    "idImage": MessageLookupByLibrary.simpleMessage("ID Image"),
     "identityFile": MessageLookupByLibrary.simpleMessage("ID file"),
     "images": MessageLookupByLibrary.simpleMessage("Images"),
+    "imagesAndDocuments": MessageLookupByLibrary.simpleMessage(
+      "Images & Documents",
+    ),
+    "inPartnershipWith": MessageLookupByLibrary.simpleMessage(
+      "In Partnership With",
+    ),
     "intro_text_1": MessageLookupByLibrary.simpleMessage(
       "Plumber & expart nearby you",
     ),
@@ -209,20 +300,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "joinText": MessageLookupByLibrary.simpleMessage(
       "An UAE company that provides entertainment solutions in line with the diverse aspirations of customers",
     ),
+    "keepPasswordSafeNotice": MessageLookupByLibrary.simpleMessage(
+      "Important: Please keep your new password safe. You’ll use it along with your email for all future logins.",
+    ),
     "language": MessageLookupByLibrary.simpleMessage("Language"),
     "linkRequestSubmittedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Link Request Submitted Successfully",
     ),
+    "linkRequests": MessageLookupByLibrary.simpleMessage("Link Requests"),
     "logOut": MessageLookupByLibrary.simpleMessage("Log Out"),
     "loggedInSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Logged in successfully",
     ),
     "login": MessageLookupByLibrary.simpleMessage("Log In"),
+    "loginWithEmailNotTemp": MessageLookupByLibrary.simpleMessage(
+      "Your account is already activated. Please log in with your email and new password, not the temporary username.",
+    ),
+    "mobile": MessageLookupByLibrary.simpleMessage("Mobile"),
     "mobileNumber": MessageLookupByLibrary.simpleMessage("Tenant Mobile"),
     "more": MessageLookupByLibrary.simpleMessage("More"),
     "morning": MessageLookupByLibrary.simpleMessage("Morning"),
     "myClaims": MessageLookupByLibrary.simpleMessage("My Claims"),
+    "myFeedback": MessageLookupByLibrary.simpleMessage("My Feedback"),
     "myLinkRequest": MessageLookupByLibrary.simpleMessage("My Link Request"),
+    "myRating": MessageLookupByLibrary.simpleMessage("My Rating"),
+    "myUnits": MessageLookupByLibrary.simpleMessage("My Units"),
     "na": MessageLookupByLibrary.simpleMessage("N/A"),
     "name": MessageLookupByLibrary.simpleMessage("Name"),
     "nameIsRequired": MessageLookupByLibrary.simpleMessage("Name is required"),
@@ -234,6 +336,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "New Claims Details",
     ),
     "newLinkRequest": MessageLookupByLibrary.simpleMessage("New Link Request"),
+    "newPassword": MessageLookupByLibrary.simpleMessage("New Password"),
+    "newPasswordConfirmation": MessageLookupByLibrary.simpleMessage(
+      "New Password Confirmation",
+    ),
     "newRequest": MessageLookupByLibrary.simpleMessage("New Request"),
     "next": MessageLookupByLibrary.simpleMessage("Next"),
     "nextPage": MessageLookupByLibrary.simpleMessage("Next Page"),
@@ -260,18 +366,28 @@ class MessageLookup extends MessageLookupByLibrary {
     "passwordIsTooLong": MessageLookupByLibrary.simpleMessage(
       "Password is too long",
     ),
+    "passwordStrengthRule": MessageLookupByLibrary.simpleMessage(
+      "Password must be at least 8 characters and include letters and numbers",
+    ),
     "passwordisrequired": MessageLookupByLibrary.simpleMessage(
       "Password is required",
     ),
     "passwordistooshort": MessageLookupByLibrary.simpleMessage(
       "Password is too short",
     ),
+    "passwordsDoNotMatch": MessageLookupByLibrary.simpleMessage(
+      "Passwords do not match",
+    ),
     "paste": MessageLookupByLibrary.simpleMessage("Paste"),
+    "pasteQrCodeHere": MessageLookupByLibrary.simpleMessage(
+      "Paste Your QR Code / Unit Link Here",
+    ),
     "pasteUnitLinkOrScan": MessageLookupByLibrary.simpleMessage(
       "Paste Your Unit Link Or Scan the QR code to get Started",
     ),
     "personalProfile": MessageLookupByLibrary.simpleMessage("Personal Profile"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone Number"),
+    "pickImage": MessageLookupByLibrary.simpleMessage("Pick Image"),
     "pleaseEnter": MessageLookupByLibrary.simpleMessage("Please Enter"),
     "pleaseEnterContractEndDate": MessageLookupByLibrary.simpleMessage(
       "Please enter contract end date",
@@ -282,8 +398,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "pleaseEnterQrCode": MessageLookupByLibrary.simpleMessage(
       "Please enter QR Code",
     ),
+    "pleaseSelectRating": MessageLookupByLibrary.simpleMessage(
+      "Please select a rating",
+    ),
     "pleaseSelectStatus": MessageLookupByLibrary.simpleMessage(
       "Please Select Status",
+    ),
+    "pleaseVerifyEmail": MessageLookupByLibrary.simpleMessage(
+      "Please verify your email first. Check your inbox for the verification email, then press Continue again.",
     ),
     "previousPage": MessageLookupByLibrary.simpleMessage("Previous Page"),
     "priority": MessageLookupByLibrary.simpleMessage("Priority"),
@@ -301,6 +423,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrScanner": MessageLookupByLibrary.simpleMessage("QR Scanner"),
     "rate": MessageLookupByLibrary.simpleMessage("Rate"),
     "rateAdded": MessageLookupByLibrary.simpleMessage("Rate Added"),
+    "rateOurService": MessageLookupByLibrary.simpleMessage("Rate Our Service"),
+    "rating": MessageLookupByLibrary.simpleMessage("Rating"),
     "refresh": MessageLookupByLibrary.simpleMessage("Refresh"),
     "register": MessageLookupByLibrary.simpleMessage("Register"),
     "rememberMe": MessageLookupByLibrary.simpleMessage("Remember Me"),
@@ -332,6 +456,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "sendRequestLink": MessageLookupByLibrary.simpleMessage(
       "Send Request Link",
     ),
+    "sendVerificationCode": MessageLookupByLibrary.simpleMessage(
+      "Send Verification",
+    ),
+    "sending": MessageLookupByLibrary.simpleMessage("Sending..."),
     "sessionTimeoutPleaseLogin": MessageLookupByLibrary.simpleMessage(
       "Session Timeout Please Login",
     ),
@@ -340,6 +468,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "sorryThereAreNoResultsForThisSearchPleaseTry":
         MessageLookupByLibrary.simpleMessage("Sorry, No results."),
     "staff": MessageLookupByLibrary.simpleMessage("Staff"),
+    "staffAccountCannotLogin": MessageLookupByLibrary.simpleMessage(
+      "This is a staff account and cannot be used in the tenant app.",
+    ),
     "startAt": MessageLookupByLibrary.simpleMessage("Start Date"),
     "startDate": MessageLookupByLibrary.simpleMessage("Start Date"),
     "startOn": MessageLookupByLibrary.simpleMessage("Start On"),
@@ -347,8 +478,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "statisticsForYourClaims": MessageLookupByLibrary.simpleMessage(
       "Claims Statistics",
     ),
+    "submit": MessageLookupByLibrary.simpleMessage("Submit"),
     "support": MessageLookupByLibrary.simpleMessage("Support"),
     "takePhoto": MessageLookupByLibrary.simpleMessage("Take Photo"),
+    "takePhotoCamera": MessageLookupByLibrary.simpleMessage("Take Photo"),
+    "tapToUpload": MessageLookupByLibrary.simpleMessage("Tap to upload"),
+    "tempUserSubtitle": MessageLookupByLibrary.simpleMessage(
+      "You’re signed in with a temporary password. To get started, please complete your profile, verify your email, and set a secure new password below.",
+    ),
     "terminated": MessageLookupByLibrary.simpleMessage("Terminated"),
     "thankYouForSubmittingYourRequest": MessageLookupByLibrary.simpleMessage(
       "Thank You For Submitting Your Request",
@@ -394,6 +531,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "unlinkReason": MessageLookupByLibrary.simpleMessage("Unlink Reason"),
     "unlinkStatus": MessageLookupByLibrary.simpleMessage("Unlink Status"),
     "unlinkUnit": MessageLookupByLibrary.simpleMessage("UnLink Unit"),
+    "unsupportedFileType": MessageLookupByLibrary.simpleMessage(
+      "Only JPG, JPEG, PNG or PDF files are allowed",
+    ),
     "update": MessageLookupByLibrary.simpleMessage("Update"),
     "updatePassword": MessageLookupByLibrary.simpleMessage("Update Password"),
     "updateSecondaryEmail": MessageLookupByLibrary.simpleMessage(
@@ -406,6 +546,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadContractImage": MessageLookupByLibrary.simpleMessage(
       "Contract Copy (JPG Or PDF)",
     ),
+    "uploadFormatsHint": MessageLookupByLibrary.simpleMessage(
+      "JPG, JPEG, PNG, or PDF up to 5 MB",
+    ),
     "uploadIdentityImage": MessageLookupByLibrary.simpleMessage("ID Image"),
     "uploadImageFrom": MessageLookupByLibrary.simpleMessage(
       "Upload image from",
@@ -413,17 +556,37 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadYourIdentity": MessageLookupByLibrary.simpleMessage(
       "National ID Copy (JPG Or PDF)",
     ),
+    "useAnotherEmail": MessageLookupByLibrary.simpleMessage(
+      "Use another Email",
+    ),
+    "useAnotherEmailTitle": MessageLookupByLibrary.simpleMessage(
+      "Use Another Email",
+    ),
+    "userNotFound": MessageLookupByLibrary.simpleMessage(
+      "This user does not exist",
+    ),
     "userRemarks": MessageLookupByLibrary.simpleMessage("Tenant Remarks"),
+    "verificationSentNotice": m0,
+    "versionLabel": MessageLookupByLibrary.simpleMessage("Version"),
     "welcome": MessageLookupByLibrary.simpleMessage("Welcome"),
     "welcomeBackToClimizer": MessageLookupByLibrary.simpleMessage(
       "Welcome Back To Claimizer",
+    ),
+    "welcomeToClaimizer": MessageLookupByLibrary.simpleMessage(
+      "Welcome to Claimizer!",
     ),
     "welcomeToClimizer": MessageLookupByLibrary.simpleMessage(
       "Welcome To Claimizer ",
     ),
     "workingHours": MessageLookupByLibrary.simpleMessage("Working Hours"),
+    "writeYourFeedbackHere": MessageLookupByLibrary.simpleMessage(
+      "write your feedback here",
+    ),
     "writeYourThoughtsHere": MessageLookupByLibrary.simpleMessage(
       "Type complaint\'s details here",
+    ),
+    "wrongPassword": MessageLookupByLibrary.simpleMessage(
+      "The password is incorrect",
     ),
     "youMustLogin": MessageLookupByLibrary.simpleMessage("You Must Login"),
     "youNeedToRenewTheContract": MessageLookupByLibrary.simpleMessage(

@@ -25,7 +25,7 @@ class NoInternetConnection extends StatelessWidget {
             ),
             Text(
               'oopsNoInternetConnection',
-              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w500),
             ),
             SizedBox(
               height: 2.h,
@@ -35,7 +35,7 @@ class NoInternetConnection extends StatelessWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 10.sp,
+                fontSize: 9,
                 color: MColors.gray_66
               ),
             ),

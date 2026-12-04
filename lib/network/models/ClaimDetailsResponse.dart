@@ -1,10 +1,15 @@
 class ClaimDetailsResponse {
   ClaimsDetailsDataBean? data;
 
-  ClaimDetailsResponse({this.data});
+  /// Building guidance text shown on claim details (sibling of "data").
+  String? guidanceMessage;
+
+  ClaimDetailsResponse({this.data, this.guidanceMessage});
 
   ClaimDetailsResponse.fromJson(Map<String, dynamic> json) {
     data = json['data'] != null ? ClaimsDetailsDataBean.fromJson(json['data']) : null;
+    final g = json['maintenance_guidance_message'];
+    guidanceMessage = (g is String && g.trim().isNotEmpty) ? g.trim() : null;
   }
 
   Map<String, dynamic> toJson() {

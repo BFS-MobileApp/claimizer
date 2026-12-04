@@ -10,6 +10,9 @@ class Api {
   static const String refreshTokenApiCall = "auth/refresh";
   static const String loginApiCall = "login";
   static const String registerApiCall = "register";
+  // Temporary-user account completion
+  static const String propertyLoginApiCall = "property-login";
+  static const String propertySendVerificationApiCall = "property-login/send-verification";
   static const String statisticsApiCall = "statistics";
   static const String claimsApiCall = "claims?per_page=1000";
   static const String profileApiCall = "profile";
@@ -25,6 +28,7 @@ class Api {
   static const String completeLinkRequestApiCall = "requests/joinUnit";
   static const String renewUnitLinkRequestApiCall = "requests/renew";
   static const String categoriesApiCall = "claims/categories";
+  static const String categoryGroupsApiCall = "claims/category-groups";
   static const String claimTypeApiCall = "claims/claim-types";
   static const String claimAvailableTimeApiCall = "claims/available-times";
   static const String getNotificationApiCall = "show-client-notifications";

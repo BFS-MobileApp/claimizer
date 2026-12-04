@@ -6,6 +6,9 @@ import 'package:image_picker/image_picker.dart';
 
 class ClaimsDetailsProvider<T> extends BaseProvider<T> {
   bool _isDateLoaded = false;
+
+  /// Building guidance message returned with the claim details (or null).
+  String? guidanceMessage;
   bool _internetStatus = true;
 
 

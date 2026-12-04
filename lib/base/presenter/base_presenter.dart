@@ -59,7 +59,10 @@ class BasePresenter<V extends IBaseView> extends IPresenter {
         Map<String, dynamic>? queryParams,
         CancelToken? cancelToken,
         Options? options,
-        bool isList = false}) async {
+        bool isList = false,
+        // false = the caller handles 401/403 itself (e.g. property-login
+        // returns 403 for "email not verified"), so don't log the user out.
+        bool handleAuthErrors = true}) async {
     await DioUtils.instance.requestDataFuture<T>(method, endPoint!,
         params: params,
         queryParameters: queryParams ?? {},
@@ -86,39 +89,11 @@ class BasePresenter<V extends IBaseView> extends IPresenter {
           }
           try {
             if (!view.mounted) return;
-            if (isClose) _onError(code, msg, onError);
+            // _onError runs the caller's onError and shows the standard
+            // snackbars (forbidden / network / server / unauthorized).
+            if (isClose) _onError(code, msg, onError, handleAuthErrors: handleAuthErrors);
           } catch (_) {
             return;
-          }
-          if (isClose) // view.closeProgress();
-            _onError(code, msg, onError);
-          if (code == ErrorStatus.FORBIDDEN) {
-            Prefs.clearExpectLanguage();
-            Navigator.pushReplacement(
-                view.getContext(),
-                MaterialPageRoute(
-                    builder: (context) => LoginScreen()));
-          } else if (code == ErrorStatus.UNKNOWN_ERROR ||
-              code == ErrorStatus.TIMEOUT_ERROR ||
-              code == ErrorStatus.NETWORK_ERROR) {
-            final context = view.getContext();
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                duration: const Duration(seconds: 3),
-                content: Text("${S.of(context)!.checkYourInternet}"),
-                backgroundColor: MColors.error_color));
-          } else if (code == ErrorStatus.SERVER_ERROR) {
-            final context = view.getContext();
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                duration: const Duration(seconds: 3),
-                content: Text(S.of(context)!.anErrorOccurredTryAgainLater),
-                backgroundColor: MColors.error_color));
-          } else if (code == ErrorStatus.UNAUTHORIZED) {
-            final context = view.getContext();
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                duration: const Duration(seconds: 3),
-                content: Text(S.of(context)!.sessionTimeoutPleaseLogin),
-                backgroundColor: MColors.error_color));
-            // showDialog(context: context, builder: (context) => LoginRequiredDialog(message:S.of(context).sessionTimeoutPleaseLogin));
           }
         });
   }
@@ -169,8 +144,8 @@ class BasePresenter<V extends IBaseView> extends IPresenter {
         });
   }
 
-  void _onError(
-      int code, dynamic msg, void Function(int code, dynamic msg)? onError) {
+  void _onError(int code, dynamic msg, void Function(int code, dynamic msg)? onError,
+      {bool handleAuthErrors = true}) {
     // view.closeProgress();
     // Prevent using context after widget disposed
     final context = view.getContext();
@@ -178,6 +153,9 @@ class BasePresenter<V extends IBaseView> extends IPresenter {
 
     if (onError != null) {
       onError(code, msg);
+    }
+    if (!handleAuthErrors && (code == ErrorStatus.FORBIDDEN || code == ErrorStatus.UNAUTHORIZED)) {
+      return;
     }
     if (code == ErrorStatus.FORBIDDEN) {
       Prefs.clearExpectLanguage();

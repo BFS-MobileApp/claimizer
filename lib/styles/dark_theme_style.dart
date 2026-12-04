@@ -11,8 +11,8 @@ class DarkStyle {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: MColors.page_dark_background,
-      primaryColor: MColors.text2_dark_color,
-      dividerColor: MColors.page_dark_background,
+      primaryColor: MColors.primary_color,
+      dividerColor: const Color(0xFF2E2E2E),
       shadowColor: MColors.primary_color.withOpacity(0.5),
       indicatorColor: MColors.white,
       hintColor: MColors.gray_ce,
@@ -21,79 +21,81 @@ class DarkStyle {
       disabledColor: Colors.grey,
       canvasColor: MColors.second_dark_color,
 
+      // Unified dark palette: #121212 page, #1E1E1E surfaces, light text,
+      // brand red stays the accent.
       colorScheme: ColorScheme.dark(
-        primary: MColors.page_dark_background,
+        primary: MColors.primary_color,
         onPrimary: MColors.white,
-        secondary: MColors.page_dark_background,
-        onSecondary: MColors.loginColor1.withOpacity(0.5),
-        error: MColors.page_dark_background,
+        secondary: MColors.text2_dark_color,
+        onSecondary: MColors.page_dark_background,
+        error: const Color(0xFFF07A6A),
         onError: MColors.page_dark_background,
         background: MColors.page_dark_background,
-        onBackground: MColors.page_dark_background,
-        surface: MColors.text_dark_color,
-        onSurface: MColors.white,
-        surfaceTint: MColors.primary_color,
-        onPrimaryContainer: MColors.page_dark_background,
-        onSecondaryContainer: MColors.loginColor1,
-        outline: MColors.white,
-        secondaryContainer: MColors.gray_66,
-        tertiaryContainer: MColors.text_dark_color.withOpacity(0.2),
-        shadow: MColors.text2_dark_color,
+        onBackground: MColors.text_dark_color,
+        surface: MColors.second_dark_color,
+        onSurface: MColors.text_dark_color,
+        surfaceTint: Colors.transparent,
+        onPrimaryContainer: MColors.text_dark_color,
+        onSecondaryContainer: MColors.text_dark_color,
+        outline: const Color(0xFF3A3A3A),
+        secondaryContainer: const Color(0xFF2A2A2A),
+        tertiaryContainer: const Color(0xFF262626),
+        shadow: Colors.black,
       ),
 
       // 🔹 Text Theme (No `inherit` Errors)
       textTheme: TextTheme(
         headlineLarge: GoogleFonts.montserrat(
-          fontSize: 27.sp,
+          fontSize: 41,
           fontWeight: FontWeight.w700,
           color: MColors.text_dark_color,
         ),
         bodyLarge: GoogleFonts.montserrat(
-          fontSize: 19.sp,
+          fontSize: 20.5,
           fontWeight: FontWeight.w700,
           color: MColors.text_dark_color,
         ),
         bodyMedium: GoogleFonts.montserrat(
-          fontSize: 15.sp,
+          fontSize: 12.5,
           fontWeight: FontWeight.w500,
-          color: MColors.light_text_color,
+          color: MColors.text2_dark_color,
         ),
         bodySmall: GoogleFonts.montserrat(
-          fontSize: 14.sp,
+          fontSize: 11,
           color: MColors.text_dark_color,
         ),
         labelLarge: GoogleFonts.montserrat(
-          fontSize: 21.sp,
+          fontSize: 24.5,
           color: MColors.text_dark_color,
         ),
-        displayLarge: GoogleFonts.montserrat(fontSize: 14.sp),
+        displayLarge: GoogleFonts.montserrat(fontSize: 11, color: MColors.text_dark_color),
         displayMedium: GoogleFonts.montserrat(
-          fontSize: 17.sp,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
           color: MColors.white,
         ),
         displaySmall: GoogleFonts.montserrat(
-          fontSize: 15.sp,
-          color: MColors.light_text_color,
+          fontSize: 12.5,
+          color: MColors.text2_dark_color,
         ),
-        headlineMedium: GoogleFonts.montserrat(fontSize: 17.sp),
-        headlineSmall: GoogleFonts.montserrat(fontSize: 17.sp),
-        titleLarge: GoogleFonts.montserrat(fontSize: 17.sp),
+        headlineMedium: GoogleFonts.montserrat(fontSize: 16, color: MColors.text_dark_color),
+        headlineSmall: GoogleFonts.montserrat(fontSize: 16, color: MColors.text_dark_color),
+        titleLarge: GoogleFonts.montserrat(fontSize: 16, color: MColors.text_dark_color),
         titleMedium: GoogleFonts.montserrat(
-          fontSize: 14.sp,
-          color: MColors.hint_color,
+          fontSize: 11,
+          color: MColors.text2_dark_color,
         ),
         titleSmall: GoogleFonts.montserrat(
-          fontSize: 14.sp,
-          color: MColors.primary_light_color,
+          fontSize: 11,
+          color: MColors.text2_dark_color,
         ),
         labelSmall: GoogleFonts.montserrat(
-          fontSize: 14.sp,
+          fontSize: 11,
           fontWeight: FontWeight.w500,
-          color: MColors.text_button_color,
+          color: const Color(0xFF6CA8F0),
         ),
         labelMedium: GoogleFonts.montserrat(
-          fontSize: 17.sp,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
           color: MColors.text_dark_color,
         ),
@@ -101,20 +103,22 @@ class DarkStyle {
 
       // 🔹 App Bar Theme
       appBarTheme: AppBarTheme(
-        backgroundColor: MColors.white,
+        backgroundColor: MColors.page_dark_background,
+        foregroundColor: MColors.text_dark_color,
         titleTextStyle: GoogleFonts.montserrat(
-          fontSize: 16.sp,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
-          color: MColors.white,
+          color: MColors.text_dark_color,
         ),
         elevation: 0.0,
       ),
+      iconTheme: const IconThemeData(color: MColors.text_dark_color),
 
       // 🔹 Bottom Navigation Bar Theme
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: MColors.page_dark_background,
-        selectedItemColor: MColors.white,
-        unselectedItemColor: MColors.gray_66,
+        backgroundColor: MColors.second_dark_color,
+        selectedItemColor: MColors.text2_dark_color,
+        unselectedItemColor: MColors.text2_dark_color,
       ),
 
       // 🔹 Button Theme
@@ -124,18 +128,42 @@ class DarkStyle {
 
       // 🔹 Card Theme
       cardTheme: CardThemeData(
-        color: MColors.lightBlack,
+        color: MColors.second_dark_color,
+        surfaceTintColor: Colors.transparent,
       ),
 
       // 🔹 Dialog Theme
       dialogTheme: DialogThemeData(
-        backgroundColor: MColors.lightBlack,
+        backgroundColor: MColors.second_dark_color,
+        surfaceTintColor: Colors.transparent,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: MColors.second_dark_color,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dividerTheme: const DividerThemeData(color: Color(0xFF2E2E2E)),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF262626),
+        hintStyle: const TextStyle(color: Color(0xFF7A7A7A)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF3A3A3A)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF3A3A3A)),
+        ),
+      ),
+      datePickerTheme: const DatePickerThemeData(
+        backgroundColor: MColors.second_dark_color,
+        surfaceTintColor: Colors.transparent,
       ),
 
       // 🔹 Checkbox Theme
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3.sp),
+          borderRadius: BorderRadius.circular(0.5),
           side: BorderSide(
             color: MColors.darkGrey,
           ),

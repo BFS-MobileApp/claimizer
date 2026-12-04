@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 
 class SuccessBottomSheet extends StatelessWidget {
   final String message;
@@ -39,8 +40,8 @@ class SuccessBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppUi.surface(context),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),

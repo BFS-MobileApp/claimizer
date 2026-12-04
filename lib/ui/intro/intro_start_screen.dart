@@ -85,7 +85,7 @@ class IntroStartScreenState extends State<IntroStartScreen> {
                         child: Text(
                           'Get Start',
                           style:
-                              TextStyle(color: MColors.primary_text_color, fontWeight: FontWeight.bold, fontStyle: FontStyle.normal, fontSize: 11.sp),
+                              TextStyle(color: MColors.primary_text_color, fontWeight: FontWeight.bold, fontStyle: FontStyle.normal, fontSize: 9),
                         ),
                       ),
                     ),

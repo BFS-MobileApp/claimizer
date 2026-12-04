@@ -44,7 +44,11 @@ class ClaimizerAppBar extends StatelessWidget {
           child: Center(
             child: AutoSizeText(
               capitalize(title),
-              style: GoogleFonts.montserrat(fontWeight: FontWeight.w700, color: MColors.dark_text_color),
+              style: GoogleFonts.montserrat(
+                fontWeight: FontWeight.w700,
+                // Maroon is unreadable on a dark page.
+                color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFE6E6E6) : MColors.dark_text_color,
+              ),
             ),
           ),
         ),

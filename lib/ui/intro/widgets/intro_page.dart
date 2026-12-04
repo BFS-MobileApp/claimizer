@@ -22,7 +22,7 @@ class WelcomeMessageWidget extends StatelessWidget {
         introText??'',
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 13.sp,
+          fontSize: 9.5,
           color: MColors.white5 ,
           fontWeight: FontWeight.w500,
         ),

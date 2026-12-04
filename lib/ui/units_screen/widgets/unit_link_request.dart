@@ -1,24 +1,25 @@
+import 'dart:async';
+
+import 'package:Cliamizer/CommonUtils/status_colors.dart';
 import 'package:Cliamizer/app_widgets/NoDataFound.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:Cliamizer/ui/home_screen/HomeProvider.dart';
 import 'package:Cliamizer/ui/units_screen/units_presenter.dart';
 import 'package:Cliamizer/ui/units_screen/units_provider.dart';
-import 'package:Cliamizer/ui/units_screen/widgets/unit_request_item_data.dart';
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:sizer/sizer.dart';
+
 import '../../../CommonUtils/model_eventbus/EventBusUtils.dart';
 import '../../../CommonUtils/model_eventbus/ReloadHomeEevet.dart';
 import '../../../generated/l10n.dart';
-import '../../../res/colors.dart';
-import '../../../res/gaps.dart';
 import '../../unit_request_details_screen/UnitDetailsScreen.dart';
-import 'package:intl/intl.dart';
 
-
+/// "Link Requests" list — the reference card design for the whole app.
 class UnitLinkRequest extends StatefulWidget {
-  UnitLinkRequest({Key? key, required this.presenter, required this.homeProvider, required this.provider}) : super(key: key);
+  UnitLinkRequest({Key? key, required this.presenter, required this.homeProvider, required this.provider})
+      : super(key: key);
   final UnitPresenter presenter;
   final HomeProvider homeProvider;
   UnitProvider provider;
@@ -28,211 +29,86 @@ class UnitLinkRequest extends StatefulWidget {
 }
 
 class _UnitLinkRequestState extends State<UnitLinkRequest> {
-  ScrollController _scrollController = ScrollController();
+  final ScrollController _scrollController = ScrollController();
+  StreamSubscription? _reloadSubscription;
 
   @override
   void initState() {
-    print('UnitLinkRequest');
     widget.provider = context.read<UnitProvider>();
-    EventBusUtils.getInstance().on<ReloadEvent>().listen((event) {
-      if (event.isRefresh != null || event.isLangChanged != null) {
-        Map<String, dynamic> linkRequestParams = Map();
-        linkRequestParams['search'] = widget.provider.searchController.text.toString();
-        widget.presenter.getUnitRequestsApiCall(linkRequestParams);
-      }
-      setState(() {});
+    _reloadSubscription = EventBusUtils.getInstance().on<ReloadEvent>().listen((event) {
+      if (!mounted) return;
+      if (event.isRefresh != null || event.isLangChanged != null) _reload();
     });
-    Map<String, dynamic> linkRequestParams = Map();
-    linkRequestParams['search'] = widget.provider.searchController.text.toString();
-    widget.presenter.getUnitRequestsApiCall(linkRequestParams);
+    _reload();
     super.initState();
   }
 
   @override
   void dispose() {
+    _reloadSubscription?.cancel();
+    _scrollController.dispose();
     super.dispose();
   }
-  String formatDate(String date) {
-    final parsedDate = DateTime.parse(date).toLocal();
-    return DateFormat('d/M/y h:mm a').format(parsedDate);
+
+  Future<void> _reload() =>
+      widget.presenter.getUnitRequestsApiCall({'search': widget.provider.unitLinkSearchController.text.toString()});
+
+  String _formatDate(String? date) {
+    if (date == null || date.isEmpty) return '';
+    try {
+      return DateFormat('d/M/y h:mm a', 'en').format(DateTime.parse(date).toLocal());
+    } catch (_) {
+      return date;
+    }
   }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<UnitProvider>(
-      builder: (context, pr, child) => pr.unitsRequestList.isNotEmpty
-          ? RefreshIndicator(
-        onRefresh: () async {
-          Map<String, dynamic> linkRequestParams = Map();
-          linkRequestParams['search'] = widget.provider.searchController.text.toString();
-          widget.presenter.getUnitRequestsApiCall(linkRequestParams);
-          pr.unitLinkSearchController.clear();
-        },
-        child: ListView.builder(
-          controller: _scrollController,
-          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
-          itemCount: pr.unitsRequestList.length,
-          itemBuilder: (context, index) {
-            final item = pr.unitsRequestList[index];
-            return InkWell(
-              onTap: () {
-                Navigator.push(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (context) => UnitRequestDetailsScreen(
-                        id: item.id!,
-                        unitRequestDataBean: item,
-                      ),
-                    ));
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                margin: EdgeInsets.only(bottom: 3.w),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header Row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              S.of(context)!.unitRequestCode,
-                              style: Theme.of(context).textTheme.displayMedium,
-                            ),
-                            SizedBox(height: 1.w),
-                            Text(
-                              item.refCode ?? "",
-                              style: Theme.of(context).textTheme.displaySmall,
-                            ),
-                          ],
-                        ),
-                        SizedBox(width: 2.w),
-                        _buildStatusBadge(item.status ?? ""),
-                      ],
-                    ),
-
-                    SizedBox(height: 3.w),
-                    Divider(color: Colors.grey.shade200, thickness: 1, height: 1),
-                    SizedBox(height: 3.w),
-
-                    // Detail Rows
-                    _buildDetailRow(S.of(context)!.createdAt,formatDate( item.createdAt ?? "")),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.unitName, item.unitName ?? ""),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.buildingName, item.buildingName ?? ""),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.unitType, item.unitType ?? ""),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.company, item.company ?? ""),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.contractNo, item.contractNumber ?? ""),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.startAt, item.startAt ?? ""),
-                    _buildDividerRow(),
-                    _buildDetailRow(S.of(context)!.endAt, item.endAt ?? ""),
-                  ],
-                ),
-              ),
-            );
+      builder: (context, pr, child) {
+        if (pr.requestsLoading) return const CardListSkeleton(rows: 8);
+        if (pr.unitsRequestList.isEmpty) return NoDataWidget(onRefresh: _reload);
+        return RefreshIndicator(
+          onRefresh: () async {
+            pr.unitLinkSearchController.clear();
+            await _reload();
           },
-        ),
-      )
-          : NoDataWidget(onRefresh: () async {
-        Map<String, dynamic> linkRequestParams = Map();
-        linkRequestParams['search'] = widget.provider.searchController.text.toString();
-        widget.presenter.getUnitRequestsApiCall(linkRequestParams);
-      }),
-    );
-  }
-
-  Widget _buildStatusBadge(String status) {
-    Color bgColor;
-    Color textColor;
-
-    switch (status.toLowerCase()) {
-      case 'approved':
-        bgColor = Color(0xFFE8F5E9);
-        textColor = Color(0xFF2E7D32);
-        break;
-      case 'pending':
-        bgColor = Color(0xFFFFF8E1);
-        textColor = Color(0xFFF9A825);
-        break;
-      case 'terminated':
-        bgColor = Color(0xFFE1FFFE);
-        textColor = Color(0xFF3CB8E0);
-        break;
-      case 'rejected':
-        bgColor = Color(0xFFFFEBEE);
-        textColor = Color(0xFFC62828);
-        break;
-      default:
-        bgColor = widget.presenter.getUnitStatusColorFromString(status.toLowerCase()).withOpacity(0.15);
-        textColor = widget.presenter.getUnitStatusColorFromString(status.toLowerCase());
-    }
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.w),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          fontSize: 15.sp,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String title, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 1.8.w),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.displaySmall,
+          child: ListView.builder(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: AppUi.gap),
+            itemCount: pr.unitsRequestList.length,
+            itemBuilder: (context, index) {
+              final item = pr.unitsRequestList[index];
+              final status = item.status ?? '';
+              return InfoCard(
+                onTap: () => Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (context) => UnitRequestDetailsScreen(id: item.id!, unitRequestDataBean: item),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    CardHeader(
+                      title: '${S.of(context).unitRequestCode} ${AppUi.ltr(item.refCode)}',
+                      trailing: StatusChip(label: status, color: StatusColors.of(context, status)),
+                    ),
+                    InfoRow(label: S.of(context).unitName, value: item.unitName),
+                    InfoRow(label: S.of(context).buildingName, value: item.buildingName),
+                    InfoRow(label: S.of(context).unitType, value: item.unitType),
+                    InfoRow(label: S.of(context).company, value: item.company),
+                    InfoRow(label: S.of(context).contractNo, value: item.contractNumber),
+                    InfoRow(label: S.of(context).startAt, value: item.startAt),
+                    InfoRow(label: S.of(context).endAt, value: item.endAt),
+                    InfoRow(label: S.of(context).createdAt, value: _formatDate(item.createdAt)),
+                  ],
+                ),
+              );
+            },
           ),
-          SizedBox(width: 4.w),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodySmall,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDividerRow() {
-    return Divider(
-      color: Colors.grey.shade100,
-      thickness: 1,
-      height: 1,
+        );
+      },
     );
   }
 }

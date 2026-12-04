@@ -1,5 +1,8 @@
 import 'package:Cliamizer/ui/main_screens/MainScreen.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
@@ -78,12 +81,13 @@ class _BuildingGridState extends State<BuildingGrid> {
   Widget build(BuildContext context) {
     return Consumer<ClaimsProvider>(
       builder: (ctx, pr, w) {
-        Future.delayed(const Duration(milliseconds: 500), () {
-          if (pr.buildingsList.isEmpty && !_dialogShown) {
-            _dialogShown = true;
-            showConfirmDialog(context);
-          }
-        });
+        // Only after the buildings request finished successfully with an
+        // empty list (before, it fired while the list was still loading, so
+        // tenants with units saw it too).
+        if (!pr.buildingsLoading && pr.noBuildingsConfirmed && pr.buildingsList.isEmpty && !_dialogShown) {
+          _dialogShown = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) => showConfirmDialog(context));
+        }
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -107,14 +111,16 @@ class _BuildingGridState extends State<BuildingGrid> {
                 Text(S.of(context)!.selectBuilding, style: Theme.of(context).appBarTheme.titleTextStyle),
               ],
             ),
-            pr.buildingsList.isNotEmpty
+            pr.buildingsLoading
+                ? const TileGridSkeleton()
+                : pr.buildingsList.isNotEmpty
                 ? GridView.builder(
               itemCount: pr.buildingsList.length,
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
-                childAspectRatio: 1.0,
+                childAspectRatio: 1.5,
                 crossAxisSpacing: 8.0,
                 mainAxisSpacing: 8.0,
               ),
@@ -131,17 +137,14 @@ class _BuildingGridState extends State<BuildingGrid> {
                     padding: EdgeInsets.all(8),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: pr.selectedBuildingIndex == index ? MColors.primary_color : Theme.of(context).scaffoldBackgroundColor,
+                      color: pr.selectedBuildingIndex == index ? MColors.primary_color : AppUi.surface(context),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: MColors.dividerColor.withOpacity(.6), width: 2),
+                      border: Border.all(color: AppUi.border(context), width: 1.2),
                     ),
-                    child: Text(
-                      pr.buildingsList[index].name!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: pr.selectedBuildingIndex == index ? Colors.white : Colors.black,
-                      ),
+                    child: TileLabel(group: _tileGroup, 
+                      pr.buildingsList[index].name ?? '',
+                      maxLines: 3,
+                      color: pr.selectedBuildingIndex == index ? Colors.white : AppUi.valueText(context),
                     ),
                   ),
                 );
@@ -158,3 +161,6 @@ class _BuildingGridState extends State<BuildingGrid> {
     );
   }
 }
+
+/// Shared text size for every tile of this grid.
+final AutoSizeGroup _tileGroup = AutoSizeGroup();

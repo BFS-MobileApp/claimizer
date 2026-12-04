@@ -61,7 +61,31 @@ class UnitProvider<T> extends BaseProvider<T> {
     notifyListeners();
   }
 
-  int _selectedIndex = 0;
+  /// Units tabs: 0 = My Units (default), 1 = Link Requests, 2 = Add Your Unit.
+  static const int tabMyUnits = 0;
+  static const int tabLinkRequests = 1;
+  static const int tabAddUnit = 2;
+
+  /// True once we checked (on first load) whether the tenant has any unit.
+  bool autoRedirectChecked = false;
+
+  /// Loading flags for the My Units / Link Requests lists (skeleton while
+  /// loading, then the list or "no data").
+  bool _unitsLoading = true;
+  bool get unitsLoading => _unitsLoading;
+  set unitsLoading(bool v) {
+    _unitsLoading = v;
+    notifyListeners();
+  }
+
+  bool _requestsLoading = true;
+  bool get requestsLoading => _requestsLoading;
+  set requestsLoading(bool v) {
+    _requestsLoading = v;
+    notifyListeners();
+  }
+
+  int _selectedIndex = tabMyUnits;
 
   int get selectedIndex => _selectedIndex;
 

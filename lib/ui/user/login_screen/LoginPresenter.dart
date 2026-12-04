@@ -16,6 +16,8 @@ import '../../../CommonUtils/preference/Prefs.dart';
 import '../../../generated/l10n.dart';
 import '../../../network/api/network_api.dart';
 import '../../../network/network_util.dart';
+import '../../../network/temp_user_session.dart';
+import '../temp_user_screen/TempUserScreen.dart';
 
 class LoginPresenter extends BasePresenter<LoginScreenState> {
 
@@ -26,25 +28,88 @@ class LoginPresenter extends BasePresenter<LoginScreenState> {
       view.closeProgress();
       view.provider.setError('Account Doesn''t Exist');
     } else {
+      TempUserSession.secret = null;
       view.showProgress(isDismiss: false);
+      final identifier = (bodyParams['email'] ?? '').toString().trim();
+      var handled = false;
       await requestFutureData<LoginResponse>(Method.post, endPoint: Api.loginApiCall, params: bodyParams,
           onSuccess: (data) {
-            if (data != null) {
-              if(data.data!.role!.contains("employee")){
-                view.closeProgress();
-                view.provider.setError('You Don''t Have Permission to LogIn');
-              }else{
-                Map<String, dynamic> exitingParams = Map();
-                saveUser(data);
-                sendFcmToken();
-                getExistingUnitsApiCall(exitingParams);
-              }
-
-            }
-          }, onError: (code, msg) {
+            handled = true;
             view.closeProgress();
-            view.provider.setError(msg);
+            // Temporary user (scenario 3): never go to Home directly; open the
+            // account completion screen first.
+            final secret = TempUserSession.take();
+            if (secret != null) {
+              _openTempUserScreen(secret);
+              return;
+            }
+            if (data.data?.role?.contains("employee") == true) {
+              view.provider.setError('You Don''t Have Permission to LogIn');
+              return;
+            }
+            // Scenario 4: temp username/password after the account was
+            // activated -> normal login data comes back, but the tenant must
+            // use the email (+ new password) from now on.
+            if (_isTempUsername(identifier)) {
+              view.provider.setError(S.current.loginWithEmailNotTemp);
+              return;
+            }
+            view.showProgress(isDismiss: false);
+            saveUser(data);
+            sendFcmToken();
+            getExistingUnitsApiCall({});
+          }, onError: (code, msg) {
+            handled = true;
+            view.closeProgress();
+            final secret = TempUserSession.take();
+            if (secret != null) {
+              _openTempUserScreen(secret);
+              return;
+            }
+            view.provider.setError(_loginErrorMessage(code, msg));
           },);
+      // Response without "data" object (e.g. {"data": [], "secret": {...}}):
+      // neither callback runs, so handle it here.
+      if (!handled) {
+        view.closeProgress();
+        final secret = TempUserSession.take();
+        if (secret != null) {
+          _openTempUserScreen(secret);
+        } else {
+          view.provider.setError(S.current.anErrorOccurredTryAgainLater);
+        }
+      }
+    }
+  }
+
+  /// Temp accounts log in with a username (e.g. "w9972"), real accounts
+  /// with an email.
+  bool _isTempUsername(String identifier) => identifier.isNotEmpty && !identifier.contains('@');
+
+  void _openTempUserScreen(Map<String, dynamic> secret) {
+    Navigator.push(view.context, CupertinoPageRoute(builder: (_) => TempUserScreen(secret: secret)));
+  }
+
+  /// Temp-user / login failures (client scenarios 1, 2 and 4):
+  ///  1. username does not exist      -> "user does not exist"
+  ///  2. wrong password               -> "password is incorrect"
+  ///  4. temp user already activated  -> "already activated, log in with email"
+  /// The server's own message is shown when it sends one; the localized
+  /// texts are the fallback when it returns only a status code.
+  String _loginErrorMessage(int code, dynamic msg) {
+    final serverMessage = (msg ?? '').toString().trim();
+    if (serverMessage.isNotEmpty && serverMessage != 'Some Thing Wrong Happened') return serverMessage;
+    switch (code) {
+      case 404:
+        return S.current.userNotFound;
+      case 401:
+      case 422:
+        return S.current.wrongPassword;
+      case 403:
+      case 409:
+        return S.current.accountAlreadyActivated;
+      default:
+        return S.current.anErrorOccurredTryAgainLater;
     }
   }
 

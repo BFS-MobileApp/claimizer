@@ -372,18 +372,18 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
       case StepState.disabled:
         return Text(
           '${index + 1}',
-          style: isDarkActive ? _kStepStyle.copyWith(color: Colors.black87) : _kStepStyle,
+          style: _kStepStyle,
         );
       case StepState.editing:
         return Icon(
           Icons.edit,
-          color: isDarkActive ? _kCircleActiveDark : _kCircleActiveLight,
+          color: _kCircleActiveLight,
           size: 18.0,
         );
       case StepState.complete:
         return Icon(
           Icons.check,
-          color: isDarkActive ? _kCircleActiveDark : _kCircleActiveLight,
+          color: _kCircleActiveLight,
           size: 18.0,
         );
       case StepState.error:
@@ -392,12 +392,10 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
   }
 
   Color _circleColor(int index) {
+    // Same colors in light and dark mode: brand red for the current step,
+    // grey for the others (dark mode used teal / the page color before).
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    if (!_isDark()) {
-      return widget.steps[index].isActive ? colorScheme.primary : colorScheme.onSurface.withOpacity(0.38);
-    } else {
-      return widget.steps[index].isActive ? colorScheme.secondary : colorScheme.background;
-    }
+    return widget.steps[index].isActive ? colorScheme.primary : const Color(0xFF9AA3AE);
   }
 
   Widget _buildCircle(int index, bool oldState) {
@@ -762,7 +760,8 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
           child: Row(
             children: <Widget>[
               SizedBox(
-                height: _isLabel() ? 104.0 : 72.0,
+                // Was 72: less empty space above/below the step circles.
+                height: _isLabel() ? 104.0 : 48.0,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -809,7 +808,7 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
         Material(
           elevation: widget.elevation ?? 2,
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24.0),
+            margin: const EdgeInsets.symmetric(horizontal: 12.0),
             child: Row(
               children: children,
             ),
@@ -817,8 +816,11 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
         ),
         Expanded(
           child: ListView(
+            // New key per step: each step opens scrolled to the top.
+            key: ValueKey<int>(widget.currentStep),
             physics: widget.physics,
-            padding: const EdgeInsets.all(24.0),
+            // Was 24 on every side: wasted space + too-narrow tiles.
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
             children: <Widget>[
               AnimatedSize(
                 curve: Curves.fastOutSlowIn,

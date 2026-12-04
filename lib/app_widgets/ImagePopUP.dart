@@ -39,7 +39,7 @@ class _MyWidgetState extends State<MyWidget> with SingleTickerProviderStateMixin
     return FadeTransition(
       opacity: _animation, // Assign the animation to opacity
       child: Padding(
-        padding: EdgeInsets.all(6.sp),
+        padding: EdgeInsets.all(2),
         child: Image.asset(
           ImageUtils.getImagePath("logo"),
           fit: BoxFit.contain,

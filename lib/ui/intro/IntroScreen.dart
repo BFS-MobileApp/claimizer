@@ -101,7 +101,7 @@ class IntroScreenState extends BaseState<IntroScreen, IntroPresenter> with Autom
                                 introText[index],
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 24.sp,
+                                  fontSize: 32.5,
                                   color: MColors.primary_text_color,
                                   height: 1.2,
                                   fontWeight: FontWeight.w700,
@@ -112,7 +112,7 @@ class IntroScreenState extends BaseState<IntroScreen, IntroPresenter> with Autom
                                 introDescText[index],
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 9.sp,
+                                  fontSize: 9,
                                   color: MColors.secondary_text_color,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -135,7 +135,7 @@ class IntroScreenState extends BaseState<IntroScreen, IntroPresenter> with Autom
                                     ),
                                     child: Text(
                                       S.of(context)!.getStarted,
-                                      style: TextStyle(color: MColors.white, fontWeight: FontWeight.w700, fontSize: 13.sp),
+                                      style: TextStyle(color: MColors.white, fontWeight: FontWeight.w700, fontSize: 9.5),
                                     ),
                                   )
                                 : Container(
@@ -178,7 +178,7 @@ class IntroScreenState extends BaseState<IntroScreen, IntroPresenter> with Autom
                   ),
                   child: Text(
                     S.of(context)!.skip,
-                    style: TextStyle(color: MColors.primary_text_color, fontWeight: FontWeight.w500, fontSize: 12.5.sp),
+                    style: TextStyle(color: MColors.primary_text_color, fontWeight: FontWeight.w500, fontSize: 9),
                   ),
                 ),
                 onTap: () {
@@ -217,7 +217,7 @@ class IntroScreenState extends BaseState<IntroScreen, IntroPresenter> with Autom
           //             ? Text(
           //           languageSelected,
           //           style:
-          //           TextStyle(color: Colors.blue, fontSize: 12.sp, fontWeight: FontWeight.w600, fontFamily: 'PFBagueRoundPro'),
+          //           TextStyle(color: Colors.blue, fontSize: 9, fontWeight: FontWeight.w600, fontFamily: 'PFBagueRoundPro'),
           //         )
           //             : Text(
           //           "${lang.language}",
@@ -225,20 +225,20 @@ class IntroScreenState extends BaseState<IntroScreen, IntroPresenter> with Autom
           //             color: Colors.blue,
           //             fontFamily: 'PFBagueRoundPro',
           //             fontWeight: FontWeight.w600,
-          //             fontSize: 12.sp,
+          //             fontSize: 9,
           //           ),
           //         ),
           //         icon: Icon(
           //           Icons.keyboard_arrow_down_rounded,
           //           color: MColors.black,
-          //           size: 26.sp,
+          //           size: 38,
           //         ),
           //         items: Language.languageList()
           //             .map<DropdownMenuItem<Language>>((lang) => DropdownMenuItem(
           //             value: lang,
           //             child: Text(
           //               lang.language,
-          //               style: TextStyle(color: Colors.white, fontSize: 12.sp, fontFamily: 'Tajawal', fontWeight: FontWeight.w500),
+          //               style: TextStyle(color: Colors.white, fontSize: 9, fontFamily: 'Tajawal', fontWeight: FontWeight.w500),
           //             )))
           //             .toList(),
           //       ),

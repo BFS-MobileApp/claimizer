@@ -166,7 +166,7 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
                                     onTap: (index) {
                                       pr.selectedTabIndex = index;
                                     },
-                                    labelStyle: TextStyle(fontSize: 13.sp),
+                                    labelStyle: TextStyle(fontSize: 9.5),
                                     tabs: [
                                       Tab(text: S.of(context)!.basicInfo),
                                       Tab(text: S.of(context)!.updatePassword),
@@ -768,7 +768,22 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
     );
   }
 
-  void editProfile() async {
+  // Prevents double submission of profile / password updates.
+  bool _isSubmitting = false;
+
+  Future<void> _guard(Future<void> Function() task) async {
+    if (_isSubmitting) return;
+    _isSubmitting = true;
+    try {
+      await task();
+    } finally {
+      _isSubmitting = false;
+    }
+  }
+
+  void editProfile() => _guard(_editProfile);
+
+  Future<void> _editProfile() async {
     if (_image.path!='') {
       FormData formData = new FormData.fromMap({
         "image": await MultipartFile.fromFile(
@@ -781,7 +796,7 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
         "email_notifications": provider.isNotificationEnabled
       });
       print("@#@#@@@@@@@@@@@@@@@@@@221");
-      mPresenter.editProfileApiCall(formData);
+      await mPresenter.editProfileApiCall(formData);
     } else {
       print("@#@#@@@@@@@@@@@@@@@@@@222");
       Map<String, dynamic> params = Map();
@@ -789,7 +804,7 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
       params['name'] = provider.nameController.text;
       params['email'] = provider.emailController.text;
       params['email_notifications'] = provider.isNotificationEnabled;
-      mPresenter.editProfileApiCall(params);
+      await mPresenter.editProfileApiCall(params);
     }
   }
 
@@ -816,13 +831,11 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
             Gaps.vGap8,
             buildConfirmPasswordField(context),
             Gaps.vGap8,
-            buildEditProfileButton(onTap: () {
-              mPresenter.doEditPassword({
+            buildEditProfileButton(onTap: () => _guard(() => mPresenter.doEditPassword({
                 "old_password": oldPasswordController.text,
                 "password": passwordController.text,
                 "password_confirmation": confirmPasswordController.text,
-              });
-            }),
+              }))),
           ],
         ),
       ),

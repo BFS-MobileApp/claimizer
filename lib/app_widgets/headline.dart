@@ -22,7 +22,7 @@ class HeadLine extends StatelessWidget {
   });
 
   TextStyle textStyle = TextStyle(
-      color: MColors.font_color, fontSize: 14.sp, fontWeight: FontWeight.w600);
+      color: MColors.font_color, fontSize: 11, fontWeight: FontWeight.w600);
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class HeadLine extends StatelessWidget {
               multiPrefix
                   ? Text(
                       multiText??'',
-                      style: TextStyle(color: MColors.hint_color,fontSize: 10.sp),
+                      style: TextStyle(color: MColors.hint_color,fontSize: 9),
                     )
                   : Container()
             ],
@@ -56,11 +56,11 @@ class HeadLine extends StatelessWidget {
                         suffixText??'',
                         style: TextStyle(
                             color: MColors.yellow,
-                            fontSize: 10.sp,
+                            fontSize: 9,
                             fontWeight: FontWeight.w600),
                       ),
                       SizedBox(width: 4,),
-                      Icon(Icons.arrow_forward_ios_rounded,color: MColors.yellow,size: 14.sp,)
+                      Icon(Icons.arrow_forward_ios_rounded,color: MColors.yellow,size: 11,)
                     ],
                   ),
                 )

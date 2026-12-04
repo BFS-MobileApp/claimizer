@@ -7,6 +7,7 @@ import 'package:sprintf/sprintf.dart';
 
 import 'exception/error_status.dart';
 import 'models/default_response.dart';
+import 'temp_user_session.dart';
 
 ///Header management interceptor
 class AuthInterceptor extends Interceptor {
@@ -119,6 +120,16 @@ class AdapterInterceptor extends Interceptor {
   Response adapterData(Response response) {
     String result;
     String content = response.data == null ? "" : response.data.toString();
+    // Temporary-user login: the API sends the ERP data under "secret" (302 on
+    // the portal API, possibly 200 elsewhere). Keep it for the login screen.
+    if (content.contains('"secret"')) {
+      try {
+        final parsed = jsonDecode(content);
+        if (parsed is Map && parsed['secret'] is Map) {
+          TempUserSession.secret = Map<String, dynamic>.from(parsed['secret']);
+        }
+      } catch (_) {}
+    }
     if (response.statusCode == ErrorStatus.SUCCESS) {
       if (content.isEmpty) {
         content = DEFAULT;

@@ -1,23 +1,18 @@
 import 'dart:io';
 
-import 'package:Cliamizer/ui/home_screen/HomeScreen.dart';
 import 'package:Cliamizer/ui/units_screen/units_presenter.dart';
 import 'package:Cliamizer/ui/units_screen/units_provider.dart';
 import 'package:Cliamizer/ui/units_screen/widgets/build_description_field.dart';
-import 'package:Cliamizer/ui/units_screen/widgets/build_contract_file_picker.dart';
-import 'package:Cliamizer/ui/units_screen/widgets/unit_name_field.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:Cliamizer/ui/units_screen/widgets/unit_number_item.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:http_parser/http_parser.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 import '../../../generated/l10n.dart';
 import '../../../res/colors.dart';
 import '../../../res/gaps.dart';
-import '../../../res/styles.dart';
 import 'build_building_units_dropdown.dart';
-import 'build_identity_file_picker.dart';
 import 'build_start_end_date_picker_fields.dart';
 import 'building_name_field.dart';
 import 'company_name_field.dart';
@@ -32,7 +27,7 @@ class CompleteNewUnit extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<UnitProvider>(
       builder: (context, pr, child) => Container(
-        color: Color(0xFFF5F5F5),
+        color: AppUi.page(context),
         child: ListView(
           padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w),
           children: [
@@ -40,7 +35,7 @@ class CompleteNewUnit extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.w),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppUi.surface(context),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -58,9 +53,9 @@ class CompleteNewUnit extends StatelessWidget {
                   Text(
                     S.current!.newLinkRequest,
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black87,
+                      color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87,
                     ),
                   ),
                 ],
@@ -73,7 +68,7 @@ class CompleteNewUnit extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.w),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppUi.surface(context),
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
@@ -124,18 +119,30 @@ class CompleteNewUnit extends StatelessWidget {
                   StartEndDatePickerField(provider: provider),
 
                   Gaps.vGap16,
-                  BuildContractFilePicker(provider: provider),
+                  AttachmentPicker(
+                    title: S.of(context).contractCopy,
+                    maxFiles: 1,
+                    boxHeight: 96,
+                    files: [if (pr.contractImg.path.isNotEmpty) pr.contractImg],
+                    onChanged: (f) => pr.contractImg = f.isEmpty ? File('') : f.first,
+                  ),
 
                   Gaps.vGap16,
-                  BuildIdentityFilePicker(provider: provider),
+                  AttachmentPicker(
+                    title: S.of(context).idImage,
+                    maxFiles: 1,
+                    boxHeight: 96,
+                    files: [if (pr.identityImg.path.isNotEmpty) pr.identityImg],
+                    onChanged: (f) => pr.identityImg = f.isEmpty ? File('') : f.first,
+                  ),
 
                   Gaps.vGap16,
                   Text(
                     S.current!.requestNotes,
                     style: TextStyle(
-                      fontSize: 15.sp,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87,
                     ),
                   ),
                   Gaps.vGap8,
@@ -145,113 +152,62 @@ class CompleteNewUnit extends StatelessWidget {
             ),
 
             Gaps.vGap16,
-
-            // Buttons Row
             Row(
               children: [
                 Expanded(
-                  child: SizedBox(
-                    height: 6.h,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        pr.isQrCodeValid = !pr.isQrCodeValid;
-                        pr.contractNo.clear();
-                        pr.companyName.clear();
-                        pr.buildingName.clear();
-                        pr.description.clear();
-                        pr.startDate = DateTime.now();
-                        pr.endDate = DateTime.now();
-                        pr.identityImg = File('');
-                        pr.contractImg = File('');
-                        pr.contractFiles = [];
-                        pr.identityFiles = [];
-                      },
-                      child: Text(
-                        S.of(context)!.back,
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w700,
-                          color: MColors.primary_color,
-                        ),
-                      ),
-                      style: ButtonStyle(
-                        backgroundColor: MaterialStateProperty.all<Color>(Colors.white),
-                        elevation: MaterialStatePropertyAll(0),
-                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: BorderSide(color: MColors.primary_color, width: 1.5),
-                          ),
-                        ),
-                      ),
-                    ),
+                  child: AppOutlinedButton(
+                    label: S.of(context).back,
+                    onPressed: () {
+                      pr.isQrCodeValid = !pr.isQrCodeValid;
+                      pr.contractNo.clear();
+                      pr.companyName.clear();
+                      pr.buildingName.clear();
+                      pr.description.clear();
+                      pr.startDate = DateTime.now();
+                      pr.endDate = DateTime.now();
+                      pr.identityImg = File('');
+                      pr.contractImg = File('');
+                      pr.contractFiles = [];
+                      pr.identityFiles = [];
+                    },
                   ),
                 ),
-                SizedBox(width: 3.w),
+                const SizedBox(width: AppUi.gap),
                 Expanded(
-                  child: SizedBox(
-                    height: 6.h,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        if (pr.contractNo.text.isEmpty && !pr.isHasStartDate && !pr.isHasEndDate) {
-                          presenter.view.showToasts(S.of(context)!.enterAllData, 'error');
-                        } else if (pr.endDate.isBefore(pr.startDate)) {
-                          presenter.view.showToasts(S.of(context)!.dateErrorMessage, 'error');
-                        } else if (pr.contractNo.text.isNotEmpty && pr.isHasStartDate && pr.isHasEndDate) {
-                          if (pr.contractImg.path != '' || pr.identityImg.path != '') {
-                            FormData formData = new FormData.fromMap({
-                              "contract_attach": await MultipartFile.fromFile(
-                                pr.contractImg.path,
-                                contentType: new MediaType('application', 'octet-stream'),
-                              ),
-                              "client_gov_id": await MultipartFile.fromFile(
-                                pr.identityImg.path,
-                                contentType: new MediaType('application', 'octet-stream'),
-                              ),
-                              "unit_code": pr.isBuilding ? pr.selectedUnit : pr.qrCode.text == '' ? pr.buildingUnitCode : pr.qrCode.text,
-                              "contract_number": pr.contractNo.text,
-                              "start_at": pr.startDate.toString(),
-                              "end_at": pr.endDate.toString(),
-                              "request_remarks": pr.description.text,
-                            });
-                            presenter.completeLinkRequestApiCall(formData, context);
-                          } else {
-                            FormData formData = new FormData.fromMap({
-                              "unit_code": pr.isBuilding ? pr.selectedUnit : pr.qrCode.text == '' ? pr.buildingUnitCode : pr.qrCode.text,
-                              "contract_number": pr.contractNo.text,
-                              "start_at": pr.startDate.toString(),
-                              "end_at": pr.endDate.toString(),
-                              "request_remarks": pr.description.text,
-                            });
-                            presenter.completeLinkRequestApiCall(formData, context);
-                          }
-                        } else {
-                          presenter.view.showToasts(S.of(context)!.enterAllData, 'error');
-                        }
-                      },
-                      child: Text(
-                        S.of(context)!.confirm,
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      style: ButtonStyle(
-                        backgroundColor: MaterialStateProperty.all<Color>(MColors.primary_color),
-                        elevation: MaterialStatePropertyAll(0),
-                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                    ),
+                  child: AppButton(
+                    label: S.of(context).confirm,
+                    onPressed: () async {
+                      if (pr.contractNo.text.isEmpty || !pr.isHasStartDate || !pr.isHasEndDate) {
+                        presenter.view.showToasts(S.of(context).enterAllData, 'error');
+                        return;
+                      }
+                      if (pr.endDate.isBefore(pr.startDate)) {
+                        presenter.view.showToasts(S.of(context).dateErrorMessage, 'error');
+                        return;
+                      }
+                      final formData = FormData.fromMap({
+                        "unit_code": pr.isBuilding
+                            ? pr.selectedUnit
+                            : pr.qrCode.text == ''
+                                ? pr.buildingUnitCode
+                                : pr.qrCode.text,
+                        "contract_number": pr.contractNo.text,
+                        "start_at": pr.startDate.toString(),
+                        "end_at": pr.endDate.toString(),
+                        "request_remarks": pr.description.text,
+                      });
+                      if (pr.contractImg.path.isNotEmpty) {
+                        formData.files.addAll(await buildMultipartFiles([pr.contractImg], (_) => 'contract_attach'));
+                      }
+                      if (pr.identityImg.path.isNotEmpty) {
+                        formData.files.addAll(await buildMultipartFiles([pr.identityImg], (_) => 'client_gov_id'));
+                      }
+                      await presenter.completeLinkRequestApiCall(formData, context);
+                    },
                   ),
                 ),
               ],
             ),
-
             Gaps.vGap16,
           ],
         ),
@@ -259,14 +215,16 @@ class CompleteNewUnit extends StatelessWidget {
     );
   }
 
-  Widget _buildFieldLabel(String label) {
+  Widget _buildFieldLabel(String label) => Builder(builder: (context) => _fieldLabel(context, label));
+
+  Widget _fieldLabel(BuildContext context, String label) {
     return RichText(
       text: TextSpan(
         children: [
           TextSpan(
             text: '* ',
             style: TextStyle(
-              fontSize: 13.sp,
+              fontSize: 9.5,
               fontWeight: FontWeight.w600,
               color: MColors.primary_color,
             ),
@@ -274,9 +232,9 @@ class CompleteNewUnit extends StatelessWidget {
           TextSpan(
             text: label,
             style: TextStyle(
-              fontSize: 15.sp,
+              fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87,
             ),
           ),
         ],

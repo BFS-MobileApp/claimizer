@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   intl_phone_field: ^3.2.0
-  google_fonts: ^6.1.0
+  google_fonts: ^6.3.3
   flutter_staggered_animations: "^1.0.0"
   sizer:
   sign_in_with_apple: ^6.0.0
@@ -164,16 +164,21 @@ flutter:
   fonts:
     - family: Tajawal
       fonts:
-        - asset: assets/fonts/Tajawal-Black.ttf
-          weight: 400
-        - asset: assets/fonts/Tajawal-Bold.ttf
-          weight: 500
+        # Weights match the file names (normal text used to load Black).
+        - asset: assets/fonts/Tajawal-ExtraLight.ttf
+          weight: 200
         - asset: assets/fonts/Tajawal-Light.ttf
-          weight: 100
-        - asset: assets/fonts/Tajawal-Medium.ttf
           weight: 300
         - asset: assets/fonts/Tajawal-Regular.ttf
-          weight: 200
+          weight: 400
+        - asset: assets/fonts/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Tajawal-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Tajawal-Black.ttf
+          weight: 900
     - family: AirbnbCereal
       fonts:
         - asset: assets/fonts/AirbnbCereal_W_Bd.otf

@@ -4,6 +4,9 @@ import 'package:Cliamizer/res/styles.dart';
 import 'package:Cliamizer/ui/notification_screen/NotificationPresenter.dart';
 import 'package:Cliamizer/ui/notification_screen/NotificationProvider.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:Cliamizer/app_widgets/NoDataFound.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
@@ -66,7 +69,7 @@ class NotificationScreenState extends BaseState<NotificationScreen, Notification
                     itemBuilder: (c, element) {
                       return Container(
                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                                      decoration: BoxDecoration(color: MColors.whiteE, borderRadius: BorderRadius.circular(8)),
+                                      decoration: BoxDecoration(color: AppUi.surface(context), borderRadius: BorderRadius.circular(8)),
                         child: Row(
                           children: [
                             Container(
@@ -106,7 +109,11 @@ class NotificationScreenState extends BaseState<NotificationScreen, Notification
                   ),
                 ),*/
                 Expanded(
-                    child: ListView.builder(
+                    child: pr.loading
+                        ? const CardListSkeleton(rows: 2)
+                        : pr.notificationList.isEmpty
+                        ? NoDataWidget(onRefresh: () async => mPresenter.getNotificationApiCall())
+                        : ListView.builder(
                       itemCount: pr.notificationList.length,
                       itemBuilder: (BuildContext context, int index) {
                         return Column(
@@ -138,22 +145,23 @@ class NotificationScreenState extends BaseState<NotificationScreen, Notification
                                           padding: EdgeInsets.all(6),
                                           child: SvgPicture.asset(ImageUtils.getSVGPath("notification-bing")),
                                         ),
-                                        Gaps.hGap16,
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            SizedBox(
-                                                width: 70.w,
-                                                child: Text(
-                                                  pr.notificationList[index].items![nIndex].title ?? "",
-                                            style: Theme.of(context).appBarTheme.titleTextStyle,
-                                          ),),
-                                            Gaps.vGap6,
-                                            Text(
-                                              pr.notificationList[index].diffDate ?? "",
-                                          style: Theme.of(context).appBarTheme.titleTextStyle,
-                                        ),
-                                          ],
+                                        Gaps.hGap12,
+                                        // Takes the remaining width (a fixed 70% width overflowed).
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                pr.notificationList[index].items![nIndex].title ?? "",
+                                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppUi.valueText(context)),
+                                              ),
+                                              Gaps.vGap6,
+                                              Text(
+                                                pr.notificationList[index].diffDate ?? "",
+                                                style: TextStyle(fontSize: 12, color: AppUi.labelText(context)),
+                                              ),
+                                            ],
+                                          ),
                                         )
                                       ],
                                     ),

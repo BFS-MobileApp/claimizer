@@ -14,16 +14,12 @@ class NotificationPresenter extends BasePresenter<NotificationScreenState> {
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress(isDismiss: false);
+    view.provider.loading = true;
     await requestFutureData<NotificationResponse>(Method.get,
         options: Options(headers: header), endPoint: Api.getNotificationApiCall, onSuccess: (data) {
-          view.closeProgress();
-          if (data != null) {
-            view.provider.notificationList = data.data!;
-          }
-        }, onError: (code, msg) {
-          view.closeProgress();
-        });
+          view.provider.notificationList = data.data ?? [];
+        }, onError: (code, msg) {});
+    if (view.mounted) view.provider.loading = false;
   }
 
 }

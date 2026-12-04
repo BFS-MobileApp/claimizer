@@ -59,7 +59,7 @@ class ImageLoaderState extends State<ImageLoader>
         width: widget.width ?? double.infinity,
         fit: widget.fit ?? BoxFit.contain,
         errorBuilder: (context, error, stackTrace) => Container(
-          padding: EdgeInsets.all(4.sp),
+          padding: EdgeInsets.all(1),
           color: Theme.of(context).primaryColor,
           child: Image.asset(
             ImageUtils.getImagePath("logo"),
@@ -75,14 +75,14 @@ class ImageLoaderState extends State<ImageLoader>
       width: widget.width ?? double.infinity,
       fit: widget.fit ?? BoxFit.contain,
       placeholder: (context, url) => Container(
-        padding: EdgeInsets.all(6.sp),
+        padding: EdgeInsets.all(2),
         child: Image.asset(
           ImageUtils.getImagePath("logo"),
           fit: BoxFit.contain,
         ),
       ),
       errorWidget: (context, url, error) => Container(
-        padding: EdgeInsets.all(4.sp),
+        padding: EdgeInsets.all(1),
         color: Theme.of(context).primaryColor,
         child: Image.asset(
           ImageUtils.getImagePath("logo"),

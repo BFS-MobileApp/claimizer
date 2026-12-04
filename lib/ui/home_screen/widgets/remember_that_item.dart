@@ -1,13 +1,12 @@
 import 'package:Cliamizer/CommonUtils/image_utils.dart';
 import 'package:Cliamizer/network/models/StatisticsResponse.dart';
-import 'package:Cliamizer/res/gaps.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../generated/l10n.dart';
-import '../../../res/colors.dart';
+import '../../../res/app_ui.dart';
 
 class RememberThatItem extends StatelessWidget {
   const RememberThatItem({Key? key, required this.index, this.aboutToExpireUnits}) : super(key: key);
@@ -17,11 +16,11 @@ class RememberThatItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 85.w,
-      height: 22.h,
-      padding: EdgeInsets.all(16),
+      // Fixed size (not a % of the screen): fits the same on every phone.
+      width: 85.w > 340 ? 340 : 85.w,
+      padding: EdgeInsets.all(14),
       margin: EdgeInsetsDirectional.only(start: index == 0 ? 20 : 0),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.white),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: AppUi.surface(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,7 +42,8 @@ class RememberThatItem extends StatelessWidget {
                   child: Text(
                 S.of(context)!.youNeedToRenewUnit + " " + aboutToExpireUnits!.id.toString(),
                 maxLines: 2,
-                style: TextStyle(color: Colors.black.withOpacity(.8), fontSize: 15.sp, fontWeight: FontWeight.w500),
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: AppUi.valueText(context), fontSize: 12.5, fontWeight: FontWeight.w500),
               )),
               SizedBox(
                 width: 10,
@@ -55,21 +55,14 @@ class RememberThatItem extends StatelessWidget {
               )
             ],
           ),
-          Gaps.vGap5,
-          Divider(
-            color: MColors.dividerColor,
-          ),
-          Gaps.vGap5,
-          FittedBox(
+          Divider(color: AppUi.divider(context), height: 16),
+          Flexible(
             child: AutoSizeText(
-               // S.of(context)!.unit +
-               //                aboutToExpireUnits!.propertyName! +
-                              S.of(context)!.contractEndsOn +
-                              aboutToExpireUnits!.endAt!,
+              '${S.of(context).contractEndsOn.trim()} ${AppUi.ltr(aboutToExpireUnits!.endAt)}',
               maxLines: 2,
-              style: TextStyle(
-                  color: Colors.black54,
-              ),textAlign: TextAlign.justify,
+              minFontSize: 10,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: AppUi.labelText(context)),
             ),
           ),
         ],

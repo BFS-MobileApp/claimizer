@@ -48,42 +48,42 @@ class LightStyles {
       // Text Theme
       textTheme: TextTheme(
         headlineLarge: GoogleFonts.montserrat(
-            fontSize: 25.sp, fontWeight: FontWeight.w700, color: MColors.primary_text_color),
+            fontSize: 35, fontWeight: FontWeight.w700, color: MColors.primary_text_color),
         bodyLarge: GoogleFonts.montserrat(
-            fontSize: 19.sp, fontWeight: FontWeight.w700, color: MColors.primary_text_color),
+            fontSize: 20.5, fontWeight: FontWeight.w700, color: MColors.primary_text_color),
         bodyMedium: GoogleFonts.montserrat(
-            fontSize: 15.sp, color: MColors.darkGrey, fontWeight: FontWeight.w500),
+            fontSize: 12.5, color: MColors.darkGrey, fontWeight: FontWeight.w500),
         bodySmall: GoogleFonts.montserrat(
-            fontSize: 14.sp, color: MColors.primary_text_color),
+            fontSize: 11, color: MColors.primary_text_color),
         labelLarge: GoogleFonts.montserrat(
-            fontSize: 21.sp, color: MColors.primary_text_color),
+            fontSize: 24.5, color: MColors.primary_text_color),
         displayLarge: GoogleFonts.montserrat(
-            fontSize: 19.sp, color: MColors.primary_text_color), // Adjusted color
+            fontSize: 20.5, color: MColors.primary_text_color), // Adjusted color
         displayMedium: GoogleFonts.montserrat(
-            fontSize: 17.sp, fontWeight: FontWeight.w600, color: MColors.primary_text_color),
+            fontSize: 16, fontWeight: FontWeight.w600, color: MColors.primary_text_color),
         displaySmall: GoogleFonts.montserrat(
-            fontSize: 15.sp, color: MColors.primary_text_color),
+            fontSize: 12.5, color: MColors.primary_text_color),
         headlineMedium: GoogleFonts.montserrat(
-            fontSize: 17.sp, color: MColors.primary_text_color),
+            fontSize: 16, color: MColors.primary_text_color),
         headlineSmall: GoogleFonts.montserrat(
-            fontSize: 17.sp, color: MColors.primary_text_color),
+            fontSize: 16, color: MColors.primary_text_color),
         titleLarge: GoogleFonts.montserrat(
-            fontSize: 17.sp, color: MColors.primary_text_color),
+            fontSize: 16, color: MColors.primary_text_color),
         titleMedium: GoogleFonts.montserrat(
-            fontSize: 17.sp, color: MColors.hint_color),
+            fontSize: 16, color: MColors.hint_color),
         titleSmall: GoogleFonts.montserrat(
-            fontSize: 14.sp, color: MColors.primary_text_color),
+            fontSize: 11, color: MColors.primary_text_color),
         labelSmall: GoogleFonts.montserrat(
-            fontSize: 15.sp, color: MColors.text_button_color, fontWeight: FontWeight.w500),
+            fontSize: 12.5, color: MColors.text_button_color, fontWeight: FontWeight.w500),
         labelMedium: GoogleFonts.montserrat(
-            fontSize: 17.sp, fontWeight: FontWeight.w600, color: MColors.primary_text_color),
+            fontSize: 16, fontWeight: FontWeight.w600, color: MColors.primary_text_color),
       ),
 
       // AppBar Theme
       appBarTheme: AppBarTheme(
         backgroundColor: MColors.primary_color,
         titleTextStyle: GoogleFonts.montserrat(
-          fontSize: 16.sp,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
           color: MColors.black,
         ),
@@ -108,7 +108,7 @@ class LightStyles {
 
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3.sp),
+          borderRadius: BorderRadius.circular(0.5),
           side: BorderSide(
             color: MColors.darkGrey,
           ),

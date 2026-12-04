@@ -68,7 +68,7 @@ class AppDropdown extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Text(
           itemAsString,
-          style: TextStyle(fontSize: 14.sp),
+          style: TextStyle(fontSize: 11),
         ),
       ),
       value: itemAsString,

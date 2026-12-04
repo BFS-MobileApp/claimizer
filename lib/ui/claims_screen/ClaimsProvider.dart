@@ -33,6 +33,36 @@ class ClaimsProvider extends ChangeNotifier {
   List<BuildingsDataBean> _buildingsList = [];
   List<UnitsDataBean> _unitsList = [];
   List<CategoryDataBean> _categoriesList = [];
+
+  /// Loading flags: true while the request runs -> lists show a skeleton
+  /// instead of "no data". After the response the list or "no data" shows.
+  bool _claimsLoading = true;
+  bool get claimsLoading => _claimsLoading;
+  set claimsLoading(bool v) {
+    _claimsLoading = v;
+    notifyListeners();
+  }
+
+  bool _buildingsLoading = true;
+  bool get buildingsLoading => _buildingsLoading;
+  set buildingsLoading(bool v) {
+    _buildingsLoading = v;
+    notifyListeners();
+  }
+
+  /// True only when the buildings request succeeded and returned nothing.
+  bool noBuildingsConfirmed = false;
+
+  /// Category groups for the selected unit (empty = show the flat grid).
+  List<CategoryGroup> categoryGroups = [];
+
+  /// Group currently expanded; -1 = the "no group" section, null = none.
+  int? expandedGroupId;
+
+  void setExpandedGroup(int? id) {
+    expandedGroupId = id;
+    notifyListeners();
+  }
   List<SubCategoryDataBean> _subCategoryList = [];
   List<ClaimTypeDataBean> _claimTypeList = [];
   List<ClaimAvailableTimeDataBean> _claimAvailableTimeList = [];
@@ -298,6 +328,9 @@ class ClaimsProvider extends ChangeNotifier {
     _file = File('');
     _imageFiles.clear();
     _dataLoaded = false;
+    _claimsLoading = true;
+    _buildingsLoading = true;
+    noBuildingsConfirmed = false;
     homeFilter = '';
     selectedBuilding = '';
     selectedUnit = '';

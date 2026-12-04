@@ -1,6 +1,7 @@
 import 'package:Cliamizer/res/colors.dart';
 import 'package:Cliamizer/ui/units_screen/units_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../generated/l10n.dart';
 import '../../../network/models/NewLinkListRequestResponse.dart';
@@ -34,7 +35,7 @@ class _BuildBuildingUnitDropDownState extends State<BuildBuildingUnitDropDown> {
           decoration: new BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: MColors.textFieldBorder),
-            color: Colors.white,
+            color: AppUi.fieldFill(context),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(

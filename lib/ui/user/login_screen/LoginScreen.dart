@@ -232,7 +232,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            S.of(context)!.emailAddress,
+            S.of(context).emailOrUsername,
             style: Theme.of(context).textTheme.labelMedium,
           ),
           Gaps.vGap12,
@@ -240,7 +240,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
             style: Theme.of(context).textTheme.bodySmall,
             dividerColor: Theme.of(context).dividerColor,
             decoration: InputDecoration(
-              hintText: S.current!.emailAddress,
+              hintText: S.current.emailOrUsername,
               errorStyle: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.redAccent),
               contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: MColors.outlineBorderLight)),
@@ -260,16 +260,21 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
             maxLengthEnforced: false,
             keyboardType: TextInputType.emailAddress,
             initialValue: email,
+            // Accepts an email OR a temporary username (e.g. "w9972") issued
+            // by the maintenance company; an "@" means it must be a valid email.
             validator: (email) {
-              if (email!.isEmpty) {
-                return S.of(context)!.emailisrequired;
-              } else if (!Utils.isEmailValid(email)) {
+              final value = email!.trim();
+              if (value.isEmpty) {
+                return S.of(context).emailOrUsernameRequired;
+              } else if (value.contains('@') && !Utils.isEmailValid(value)) {
+                return S.of(context)!.emailisnotvalid;
+              } else if (value.contains(' ')) {
                 return S.of(context)!.emailisnotvalid;
               }
               return null;
             },
             onSaved: (text) {
-              email = text!;
+              email = text!.trim();
             },
             autofocus: false,
             textInputAction: TextInputAction.next,
@@ -479,7 +484,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
                     padding:  EdgeInsets.only(top: 3 , right: 3.w),
                     child: Text(
                       S.of(context).continueWithApple,
-                      style: Theme.of(context).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w600 , fontSize: 10.sp),
+                      style: Theme.of(context).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w600 , fontSize: 9),
                     )
                 ),
               ],
@@ -531,11 +536,20 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
     }
   }
 
+  // Prevents sending the login request twice on fast double taps.
+  bool _isSubmitting = false;
+
   Future<void> _doServerLogin(String email, String password) async {
+    if (_isSubmitting) return;
+    _isSubmitting = true;
     Map<String, dynamic> bodyParams = new Map();
     bodyParams["email"] = email;
     bodyParams["password"] = password;
-    await mPresenter.doLoginApiCall(bodyParams);
+    try {
+      await mPresenter.doLoginApiCall(bodyParams);
+    } finally {
+      _isSubmitting = false;
+    }
   }
 
   @override

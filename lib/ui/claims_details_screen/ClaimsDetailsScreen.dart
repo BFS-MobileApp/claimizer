@@ -1,34 +1,19 @@
-import 'dart:io';
 
-import 'package:Cliamizer/CommonUtils/image_utils.dart';
+import 'package:Cliamizer/CommonUtils/status_colors.dart';
 import 'package:Cliamizer/CommonUtils/utils.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:Cliamizer/base/view/base_state.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/build_comment_field.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/build_upload_file_field.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/comments_widget.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/description_widget.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/files_showing_widget.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/files_widgets.dart';
-import 'package:Cliamizer/ui/claims_details_screen/widgets/item_widget.dart';
 import 'package:Cliamizer/ui/claims_details_screen/widgets/svg_image_widget.dart';
 import 'package:Cliamizer/ui/claims_details_screen/widgets/technician_history.dart';
-import 'package:Cliamizer/ui/home_screen/HomeScreen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:http_parser/http_parser.dart';
+import 'package:oktoast/oktoast.dart';
 import 'package:provider/provider.dart';
-import 'package:sizer/sizer.dart';
 
-import '../../app_widgets/app_headline.dart';
 import '../../app_widgets/claimizer_app_bar.dart';
 import '../../generated/l10n.dart';
 import '../../network/models/claims_response.dart';
 import '../../res/assets_manager.dart';
-import '../../res/colors.dart';
-import '../../res/dimens.dart';
-import '../../res/gaps.dart';
-import '../../res/styles.dart';
 import 'ClaimsDetailsPresenter.dart';
 import 'ClaimsDetailsProvider.dart';
 
@@ -47,8 +32,7 @@ class ClaimsDetailsScreen extends StatefulWidget {
   State<ClaimsDetailsScreen> createState() => ClaimsDetailsScreenState();
 }
 
-class ClaimsDetailsScreenState
-    extends BaseState<ClaimsDetailsScreen, ClaimsDetailsPresenter>
+class ClaimsDetailsScreenState extends BaseState<ClaimsDetailsScreen, ClaimsDetailsPresenter>
     with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
   ClaimsDetailsProvider provider = ClaimsDetailsProvider();
 
@@ -59,971 +43,323 @@ class ClaimsDetailsScreenState
     mPresenter.getClaimDetailsDataApiCall(widget.claimsDataBean!.referenceId);
   }
 
-  void showRatingDialog(BuildContext context, String referenceId) {
-    double rating = 0;
-    final TextEditingController feedbackController = TextEditingController();
+  // ── Status helpers ────────────────────────────────────────────────────────
+  bool _isAny(String status, List<String> values) => values.contains(status.toLowerCase().trim());
 
+  bool _isClosedOrCancelled(String s) => _isAny(s, ['closed', 'مغلق', 'cancelled', 'canceled', 'ملغي']);
+
+  bool _isNew(String s) => _isAny(s, ['new', 'جديد']);
+
+  bool _isCompleted(String s) => _isAny(s, ['completed', 'مكتمل']);
+
+  // ── Actions ───────────────────────────────────────────────────────────────
+  void _openUpdateSheet() {
+    showUpdateSheet(
+      context: context,
+      title: S.of(context).claimUpdate,
+      hint: S.of(context).enterYourUpdateHere,
+      onSubmit: (text, files) async {
+        final formData = FormData();
+        formData.fields
+          ..add(MapEntry('comment', text))
+          ..add(MapEntry('claim_id', widget.claimsDataBean!.id.toString()));
+        formData.files.addAll(await buildMultipartFiles(files, (i) => 'file[$i]'));
+        await mPresenter.doPostCommentApiCall(formData, widget.claimsDataBean!.referenceId, context);
+      },
+    );
+  }
+
+  void _confirmCancelOrClose({required bool isCancel, required String referenceId}) {
+    showAppConfirmDialog(
+      context: context,
+      title: isCancel ? S.of(context).cancelThisClaim : S.of(context).closeThisClaim,
+      message: isCancel ? S.of(context).cancelClaimWarning : S.of(context).closeClaimWarning,
+      onConfirm: () => AppLoadingOverlay.run(context, () => mPresenter.closeClaimApiCall(referenceId)),
+    );
+  }
+
+  void _openRatingDialog(String referenceId) {
+    int rating = 0;
+    final feedbackController = TextEditingController();
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) {
-        return Builder(
-          builder: (dialogContext) {
-            return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 400),
-                child: Material(
-                  color: Colors.transparent,
-                  child: AlertDialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
-                    contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-                    content: StatefulBuilder(
-                      builder: (context, setState) {
-                        return SingleChildScrollView(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text("Rate Our Service",
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold)),
-                              SizedBox(height: 12),
-                              Text("How Would You Rate Our Service?"),
-                              SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(5, (index) {
-                                  bool isSelected = index < rating;
-                                  return GestureDetector(
-                                    onTap: () =>
-                                        setState(() => rating = index + 1.0),
-                                    child: AnimatedContainer(
-                                      duration: Duration(milliseconds: 250),
-                                      padding: EdgeInsets.all(4),
-                                      child: Icon(
-                                        isSelected
-                                            ? Icons.star
-                                            : Icons.star_border,
-                                        size: 32,
-                                        color: isSelected
-                                            ? Colors.amber
-                                            : Colors.grey.shade400,
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                              SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  Container(
-                                    margin:
-                                        EdgeInsetsDirectional.only(start: 6),
-                                    width: 3.5,
-                                    height: 16,
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(6),
-                                        color: Colors.red),
-                                  ),
-                                  SizedBox(
-                                    width: 12,
-                                  ),
-                                  Text(
-                                    "Feedback",
-                                    style: Theme.of(context)
-                                        .appBarTheme
-                                        .titleTextStyle,
-                                  )
-                                ],
-                              ),
-                              TextField(
-                                controller: feedbackController,
-                                maxLines: 3,
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: Colors.grey.shade100,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 24),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () =>
-                                          Navigator.pop(dialogContext),
-                                      child: const Text("Cancel",style: TextStyle(fontSize: 15),),
-                                      style: OutlinedButton.styleFrom(
-                                        side: BorderSide(color: Colors.red),
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12)),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 12),
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        print("Rating: $rating");
-                                        print(
-                                            "Feedback: ${feedbackController.text}");
-                                        mPresenter.addRateApiCall(
-                                          rate: rating.toInt(),
-                                          feedback:
-                                              feedbackController.text.trim(),
-                                          claimId: widget.id.toString(),
-                                          // or any source of the claim ID
-                                          ctx: context,
-                                          referenceId: referenceId,
-                                        );
-                                      },
-                                      child: const Text("Submit",
-                                          style:
-                                              TextStyle(color: Colors.white,fontSize: 15)),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.red,
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12)),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+      barrierColor: Colors.black54,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: AppUi.surface(dialogContext),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: StatefulBuilder(
+          builder: (ctx, setDialogState) => SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text(S.of(ctx).rateOurService,
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppUi.valueText(ctx))),
                 ),
-              ),
-            );
-          },
-        );
-      },
+                const SizedBox(height: 8),
+                Center(
+                  child: Text(S.of(ctx).howWouldYouRateOurService,
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppUi.labelText(ctx))),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (index) {
+                    final selected = index < rating;
+                    return GestureDetector(
+                      onTap: () => setDialogState(() => rating = index + 1),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                          selected ? Icons.star_rounded : Icons.star_border_rounded,
+                          size: 36,
+                          color: selected ? Colors.amber : AppUi.hintText(ctx),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 20),
+                SectionTitle(S.of(ctx).feedback),
+                const SizedBox(height: 8),
+                AppTextBox(
+                  controller: feedbackController,
+                  hint: S.of(ctx).writeYourFeedbackHere,
+                  multiline: true,
+                  height: 100,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppOutlinedButton(
+                        label: S.of(ctx).cancel,
+                        height: 44,
+                        onPressed: () => Navigator.pop(dialogContext),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: AppButton(
+                        label: S.of(ctx).submit,
+                        height: 44,
+                        onPressed: () {
+                          if (rating == 0) {
+                            showToast(S.of(ctx).pleaseSelectRating, position: ToastPosition.center);
+                            return null;
+                          }
+                          return mPresenter.addRateApiCall(
+                            rate: rating,
+                            feedback: feedbackController.text.trim(),
+                            claimId: widget.id.toString(),
+                            ctx: ctx,
+                            referenceId: referenceId,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
-  showAlertDialog(BuildContext context) {
-    // set up the buttons
-    Widget cancelButton = TextButton(
-      child: Text("Cancel"),
-      onPressed: () {},
-    );
-    Widget continueButton = TextButton(
-      child: Text("Continue"),
-      onPressed: () {},
-    );
-    // set up the AlertDialog
-    AlertDialog alert = AlertDialog(
-      title: Text("AlertDialog"),
-      content: Text(
-          "Would you like to continue learning how to use Flutter alerts?"),
-      actions: [
-        cancelButton,
-        continueButton,
-      ],
-    );
-    // show the dialog
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return alert;
-      },
-    );
-  }
-
-  Widget test(ClaimsDetailsProvider pr) {
-    if (pr.instance.comments == null || pr.instance.comments!.data.isEmpty) {
-      print('test11111');
-      print(pr.instance.comments);
-      return SizedBox();
-    }
-    return CommentsWidget(
-      commentsData: pr.instance.comments,
-      presenter: mPresenter,
-      claimId: widget.claimsDataBean!.referenceId,
-    );
-  }
-
+  // ── UI ────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return Consumer<ClaimsDetailsProvider>(builder: (context, pr, child) {
+      final claim = pr.instance;
       return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: pr.instance != null
-            ? SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.w),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                              child: ClaimizerAppBar(title: S.of(context)!.claimDetails)),
-                          GestureDetector(
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context)=>TechnicianHistory(
-                                employeeList: pr.instance.employees,
-                                logList: pr.instance.logs,
-                                timeList: pr.instance.times))),
-                            child: SVGImageWidget(
-                              image: AssetsManager.timeHistory,
-                              width: 5.w,
-                              height: 5.h,
+        backgroundColor: AppUi.page(context),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppUi.pagePadding, 8, AppUi.pagePadding, 8),
+                child: Row(
+                  children: [
+                    Expanded(child: ClaimizerAppBar(title: S.of(context).claimDetails)),
+                    if (claim != null)
+                      GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => TechnicianHistory(
+                              employeeList: claim.employees,
+                              logList: claim.logs,
+                              timeList: claim.times,
                             ),
                           ),
-                        ],
+                        ),
+                        child: SVGImageWidget(image: AssetsManager.timeHistory, width: 28, height: 28),
                       ),
-                      Expanded(
-                        child: ListView(children: [
-                          Gaps.vGap12,
-                          Container(
-                            padding:
-                                EdgeInsets.symmetric(vertical: 8.w, horizontal: 6.w),
-                            margin: EdgeInsets.symmetric(vertical: 2.w),
-                            decoration: BoxDecoration(
-                                color: Theme.of(context).scaffoldBackgroundColor,
-                                borderRadius: BorderRadius.circular(8)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    AppHeadline(
-                                        title:
-                                            pr.instance?.unit?.code ?? S.current!.na),
-
-                                  ],
-                                ),
-                                Gaps.vGap30,
-                                ItemWidget(
-                                  title: S.current!.yourBuilding,
-                                  value: pr.instance?.unit?.building ?? S.current!.na,
-                                ),
-                                ItemWidget(
-                                  title: S.current!.yourUnit,
-                                  value: pr.instance.unit.name ?? S.current!.na,
-                                ),
-                                ItemWidget(
-                                  title: S.of(context)!.claimStatus,
-                                  value: pr.instance.status ?? S.current!.na,
-                                ),
-                                ItemWidget(
-                                  title: S.current!.claimCategory,
-                                  value: pr.instance.category.name ?? S.current!.na,
-                                ),
-                                ItemWidget(
-                                  title: S.current!.claimSubCategory,
-                                  value:
-                                      pr.instance.subCategory.name ?? S.current!.na,
-                                ),
-                                ItemWidget(
-                                  title: S.current!.claimType,
-                                  value: pr.instance.type.name ?? S.current!.na,
-                                ),
-                                ItemWidget(
-                                  title: S.current!.availableTime,
-                                  value:
-                                      "${pr.instance.availableDate.toString() ?? S.current!.na} - ${widget.claimsDataBean?.availableTime ?? S.current!.na}",
-                                ),
-                                ItemWidget(
-                                  title: S.current!.createdAt,
-                                  value: Utils.formatDate(pr.instance.createdAt),
-                                  valueColor: MColors.primary_light_color,
-                                ),
-                                DescriptionWidget(value: pr.instance.description),
-                                pr.instance.files == null || pr.instance.files.isEmpty
-                                    ? SizedBox()
-                                    : FilesShowingWidget(
-                                        apiStrings: pr.instance.files,
-                                        count: pr.instance.files.length,
-                                      ),
-                                /*pr.instance.comments == null ? SizedBox(): CommentsWidget(
-                                  commentsData: pr.instance.comments,
-                                  presenter: mPresenter,
-                                  claimId: widget.claimsDataBean!.referenceId,
-                                ),*/
-                                test(pr),
-                                Visibility(
-                                  visible:
-                                      pr.instance.status.toLowerCase() != "closed" &&
-                                          pr.instance.status != "مغلق" &&
-                                          pr.instance.status.toLowerCase() !=
-                                              "cancelled" &&
-                                          pr.instance.status != "ملغي",
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: MColors.primary_color
-                                    ),
-                                     child:  InkWell(
-                                        onTap: () {
-                                          showModalBottomSheet(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            builder: (context) => Form(
-                                              key: pr.formKey,
-                                              child: Container(
-                                                padding: EdgeInsets.all(20),
-                                                width: double.maxFinite,
-                                                child: SingleChildScrollView(
-                                                  child: Padding(
-                                                    padding: EdgeInsets.only(
-                                                        bottom: MediaQuery.of(context)
-                                                            .viewInsets
-                                                            .bottom),
-                                                    child: Column(
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      children: [
-                                                        Text(
-                                                          S.of(context)!.addComment,
-                                                          style:
-                                                              MTextStyles.textMain14,
-                                                        ),
-                                                        Gaps.vGap16,
-                                                        Gaps.vGap8,
-                                                        BuildCommentField(),
-                                                        Gaps.vGap8,
-                                                        Gaps.vGap8,
-                                                        BuildUploadFileField(
-                                                          provider: provider,
-                                                        ),
-                                                        Gaps.vGap16,
-                                                        ElevatedButton(
-                                                          onPressed: () async {
-                                                            if (provider
-                                                                .formKey.currentState!
-                                                                .validate()) {
-                                                              if (pr.comment.text
-                                                                  .isEmpty) {
-                                                                showToasts(
-                                                                    S
-                                                                        .of(context)!
-                                                                        .enterYourNotesInCommentField,
-                                                                    'warning');
-                                                              } else {
-                                                                final formData =
-                                                                    FormData();
-                                                                if (pr.imageFiles
-                                                                    .isNotEmpty) {
-                                                                  for (var i = 0;
-                                                                      i <
-                                                                          pr.imageFiles
-                                                                              .length;
-                                                                      i++) {
-                                                                    final file = await pr
-                                                                        .imageFiles[i]
-                                                                        .readAsBytes();
-                                                                    formData.files
-                                                                        .add(MapEntry(
-                                                                      'file[$i]',
-                                                                      MultipartFile
-                                                                          .fromBytes(
-                                                                              file,
-                                                                              filename:
-                                                                                  'image$i.jpg'),
-                                                                    ));
-                                                                    formData.fields
-                                                                        .add(MapEntry(
-                                                                            "comment",
-                                                                            pr.comment
-                                                                                .text));
-                                                                    formData.fields
-                                                                        .add(MapEntry(
-                                                                            "claim_id",
-                                                                            widget
-                                                                                .claimsDataBean!
-                                                                                .id
-                                                                                .toString()));
-                                                                  }
-                                                                  mPresenter.doPostCommentApiCall(
-                                                                      formData,
-                                                                      widget
-                                                                          .claimsDataBean!
-                                                                          .referenceId,
-                                                                      context);
-                                                                } else if (pr
-                                                                        .file.path !=
-                                                                    '') {
-                                                                  FormData formData =
-                                                                      new FormData
-                                                                          .fromMap({
-                                                                    "file[0]":
-                                                                        await MultipartFile
-                                                                            .fromFile(
-                                                                      pr.file.path,
-                                                                      contentType:
-                                                                          new MediaType(
-                                                                              'application',
-                                                                              'octet-stream'),
-                                                                    ),
-                                                                    "comment": pr
-                                                                        .comment.text,
-                                                                    "claim_id": widget
-                                                                        .claimsDataBean!
-                                                                        .id,
-                                                                  });
-                                                                  mPresenter.doPostCommentApiCall(
-                                                                      formData,
-                                                                      widget
-                                                                          .claimsDataBean!
-                                                                          .referenceId,
-                                                                      context);
-                                                                } else {
-                                                                  FormData formData =
-                                                                      FormData();
-                                                                  formData =
-                                                                      new FormData
-                                                                          .fromMap({
-                                                                    "comment": pr
-                                                                        .comment.text,
-                                                                    "claim_id": widget
-                                                                        .claimsDataBean!
-                                                                        .id,
-                                                                  });
-                                                                  mPresenter.doPostCommentApiCall(
-                                                                      formData,
-                                                                      widget
-                                                                          .claimsDataBean!
-                                                                          .referenceId,
-                                                                      context);
-                                                                }
-                                                                setState(() {});
-                                                              }
-                                                            }
-                                                          },
-                                                          child: Text(
-                                                            S.of(context)!.confirm,
-                                                            style: MTextStyles
-                                                                .textWhite14
-                                                                .copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w700),
-                                                          ),
-                                                          style: ButtonStyle(
-                                                              backgroundColor:
-                                                                  MaterialStateProperty.all<Color>(
-                                                                      MColors
-                                                                          .primary_color),
-                                                              minimumSize: MaterialStateProperty.all<Size>(Size(
-                                                                  double.maxFinite,
-                                                                  25)),
-                                                              elevation:
-                                                                  MaterialStatePropertyAll(
-                                                                      0),
-                                                              shape: MaterialStateProperty.all<
-                                                                      RoundedRectangleBorder>(
-                                                                  RoundedRectangleBorder(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(8),
-                                                              )),
-                                                              padding: MaterialStateProperty.all<EdgeInsets>(
-                                                                  EdgeInsets.symmetric(
-                                                                      horizontal: 4.w,
-                                                                      vertical: 3.w))),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ).whenComplete(() {
-                                            pr.comment.clear();
-                                            pr.file = File('');
-                                            pr.imageFiles = [];
-                                            pr.isDateLoaded = true;
-                                            Future.delayed(
-                                                Duration(milliseconds: 1000), () {
-                                              Navigator.pop(context);
-                                            });
-                                            //Navigator.pop(context);
-                                          });
-                                          // showDialog(
-                                          //   context: context,
-                                          //   builder: (context) {
-                                          //     return AlertDialog(
-                                          //       insetPadding: EdgeInsets.all(14),
-                                          //       contentPadding: EdgeInsets.all(16),
-                                          //       actions: [
-                                          //         ElevatedButton(
-                                          //           onPressed: () async {
-                                          //             if (provider.formKey.currentState.validate()) {
-                                          //               if (pr.comment.text.isEmpty) {
-                                          //                 showToasts(
-                                          //                     S.of(context).enterYourNotesInCommentField, 'warning');
-                                          //               } else {
-                                          //                 final formData = FormData();
-                                          //                 if (pr.imageFiles != null) {
-                                          //                   for (var i = 0; i < pr.imageFiles.length; i++) {
-                                          //                     final file = await pr.imageFiles[i].readAsBytes();
-                                          //                     formData.files.add(MapEntry(
-                                          //                       'file[$i]',
-                                          //                       MultipartFile.fromBytes(file, filename: 'image$i.jpg'),
-                                          //                     ));
-                                          //                     formData.fields.add(MapEntry("comment", pr.comment.text));
-                                          //                     formData.fields.add(MapEntry(
-                                          //                         "claim_id", widget.claimsDataBean.id.toString()));
-                                          //                   }
-                                          //                   mPresenter.doPostCommentApiCall(
-                                          //                       formData, widget.claimsDataBean.referenceId);
-                                          //                 } else if (pr.file != null) {
-                                          //                   FormData formData = new FormData.fromMap({
-                                          //                     "file[0]": await MultipartFile.fromFile(
-                                          //                       pr.file.path,
-                                          //                       contentType: new MediaType('application', 'octet-stream'),
-                                          //                     ),
-                                          //                     "comment": pr.comment.text,
-                                          //                     "claim_id": widget.claimsDataBean.id,
-                                          //                   });
-                                          //                   mPresenter.doPostCommentApiCall(
-                                          //                       formData, widget.claimsDataBean.referenceId);
-                                          //                 } else {
-                                          //                   FormData formData = FormData();
-                                          //                   formData = new FormData.fromMap({
-                                          //                     "comment": pr.comment.text,
-                                          //                     "claim_id": widget.claimsDataBean.id,
-                                          //                   });
-                                          //                   mPresenter.doPostCommentApiCall(
-                                          //                       formData, widget.claimsDataBean.referenceId);
-                                          //                 }
-                                          //                 setState(() {});
-                                          //               }
-                                          //             }
-                                          //           },
-                                          //           child: Text(
-                                          //             S.of(context).confirm,
-                                          //             style:
-                                          //             MTextStyles.textWhite14.copyWith(fontWeight: FontWeight.w700),
-                                          //           ),
-                                          //           style: ButtonStyle(
-                                          //               backgroundColor:
-                                          //               MaterialStateProperty.all<Color>(MColors.primary_color),
-                                          //               elevation: MaterialStatePropertyAll(0),
-                                          //               shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                                          //                   RoundedRectangleBorder(
-                                          //                     borderRadius: BorderRadius.circular(8),
-                                          //                   )),
-                                          //               padding: MaterialStateProperty.all<EdgeInsets>(
-                                          //                   EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w))),
-                                          //         ),
-                                          //         TextButton(
-                                          //           onPressed: () {
-                                          //             pr.comment.clear();
-                                          //             pr.file = null;
-                                          //             pr.imageFiles = null;
-                                          //             Navigator.pop(context);
-                                          //           },
-                                          //           child: Text(
-                                          //             S.of(context).cancel,
-                                          //             style:
-                                          //             MTextStyles.textWhite14.copyWith(fontWeight: FontWeight.w700,color: MColors.primary_color),
-                                          //           ),
-                                          //         )
-                                          //       ],
-                                          //       content: Form(
-                                          //         key: pr.formKey,
-                                          //         child: Container(
-                                          //           width: double.maxFinite,
-                                          //           child: SingleChildScrollView(
-                                          //             child: Column(
-                                          //               mainAxisSize: MainAxisSize.min,
-                                          //               children: [
-                                          //                 Text(
-                                          //                   S.of(context).addComment,
-                                          //                   style: MTextStyles.textMain14,
-                                          //                 ),
-                                          //                 Gaps.vGap16,
-                                          //                 Gaps.vGap8,
-                                          //                 BuildCommentField(
-                                          //                   provider: provider,
-                                          //                 ),
-                                          //                 Gaps.vGap8,Gaps.vGap8,
-                                          //                 BuildUploadFileField(
-                                          //                   provider: provider,
-                                          //                 ),
-                                          //                 Gaps.vGap16,
-                                          //               ],
-                                          //             ),
-                                          //           ),
-                                          //         ),
-                                          //       ),
-                                          //     );
-                                          //   },
-                                          // );
-                                        },
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            SvgPicture.asset(
-                                              ImageUtils.getSVGPath("refresh"),
-                                              color: Colors.white,
-                                            ),
-                                            Gaps.hGap8,
-                                            Text(
-                                              S.of(context)!.update,
-                                              style: TextStyle(fontSize: Dimens.font_sp14,color: Colors.white),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    onPressed: () {  },
-                                      /*InkWell(
-                                        onTap: () {
-                                          mPresenter.deleteClaimApiCall(pr.instance.id);
-                                        },
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                  color: MColors.primary_color.withOpacity(0.08), shape: BoxShape.circle),
-                                              padding: EdgeInsets.all(4),
-                                              child: SvgPicture.asset(
-                                                ImageUtils.getSVGPath("trash"),
-                                                color: MColors.primary_color,
-                                              ),
-                                            ),
-                                            Gaps.hGap8,
-                                            Text(
-                                              S.of(context).deleteClaim,
-                                              style: MTextStyles.textMain14,
-                                            )
-                                          ],
-                                        ),
-                                      ),*/
-                                  ),
-                                ),
-                                Gaps.vGap12,
-                                Gaps.vGap12,
-                                Visibility(
-                                  visible:
-                                      pr.instance.status.toLowerCase() == "new" ||
-                                          pr.instance.status == "جديد",
-                                  child: ElevatedButton(
-                                    onPressed: (){
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: MColors.primary_color
-                                    ),
-                                    child: InkWell(
-                                      onTap: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) {
-                                            return AlertDialog(
-                                              insetPadding: EdgeInsets.all(20),
-                                              contentPadding: EdgeInsets.all(24),
-                                              title: Text(
-                                                S.current!.cancelClaim,
-                                                style: Theme.of(context)
-                                                    .appBarTheme
-                                                    .titleTextStyle,
-                                              ),
-                                              actions: [
-                                                ElevatedButton(
-                                                  onPressed: () {
-                                                    mPresenter.closeClaimApiCall(
-                                                        pr.instance.referenceId);
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(
-                                                    S.of(context)!.confirm,
-                                                    style: Theme.of(context)
-                                                        .appBarTheme
-                                                        .titleTextStyle,
-                                                  ),
-                                                  style: ButtonStyle(
-                                                      backgroundColor:
-                                                          MaterialStateProperty.all<
-                                                                  Color>(
-                                                              MColors.primary_color),
-                                                      elevation:
-                                                          MaterialStatePropertyAll(0),
-                                                      shape: MaterialStateProperty.all<
-                                                              RoundedRectangleBorder>(
-                                                          RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(8),
-                                                      )),
-                                                      padding: MaterialStateProperty
-                                                          .all<EdgeInsets>(
-                                                              EdgeInsets.symmetric(
-                                                                  horizontal: 2.w,
-                                                                  vertical: 3.w))),
-                                                ),
-                                                TextButton(
-                                                  onPressed: () {
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(
-                                                    S.of(context)!.cancel,
-                                                    style: Theme.of(context)
-                                                        .appBarTheme
-                                                        .titleTextStyle,
-                                                  ),
-                                                ),
-                                              ],
-                                              content: Text(
-                                                S
-                                                    .of(context)!
-                                                    .areYouSureToCancelThisClaim,
-                                                style: Theme.of(context)
-                                                    .appBarTheme
-                                                    .titleTextStyle,
-                                              ),
-                                            );
-                                          },
-                                        );
-                                        // mPresenter.closeClaimApiCall(pr.instance.referenceId);
-                                      },
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            decoration: BoxDecoration(
-                                                color: MColors.primary_color
-                                                    .withOpacity(0.08),
-                                                shape: BoxShape.circle),
-                                            padding: EdgeInsets.all(4),
-                                            child: SvgPicture.asset(
-                                              ImageUtils.getSVGPath("trash"),
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          Gaps.hGap8,
-                                          Text(
-                                            S.of(context)!.cancelClaim,
-                                            style: TextStyle(fontSize: Dimens.font_sp14,color: Colors.white),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Visibility(
-                                  visible:
-                                  pr.instance.status.toLowerCase() == "completed" ||
-                                      pr.instance.status == "مكتمل",
-                                  child: ElevatedButton(
-                                    onPressed: (){
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor: MColors.primary_color
-                                    ),
-                                    child: InkWell(
-                                      onTap: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) {
-                                            return AlertDialog(
-                                              insetPadding: EdgeInsets.all(20),
-                                              contentPadding: EdgeInsets.all(24),
-                                              title: Text(
-                                                S.current!.closeClaim,
-                                                style: Theme.of(context)
-                                                    .appBarTheme
-                                                    .titleTextStyle,
-                                              ),
-                                              actions: [
-                                                ElevatedButton(
-                                                  onPressed: () {
-                                                    mPresenter.closeClaimApiCall(
-                                                        pr.instance.referenceId);
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(
-                                                    S.of(context)!.confirm,
-                                                    style: Theme.of(context)
-                                                        .appBarTheme
-                                                        .titleTextStyle,
-                                                  ),
-                                                  style: ButtonStyle(
-                                                      backgroundColor:
-                                                      MaterialStateProperty.all<
-                                                          Color>(
-                                                          MColors.primary_color),
-                                                      elevation:
-                                                      MaterialStatePropertyAll(0),
-                                                      shape: MaterialStateProperty.all<
-                                                          RoundedRectangleBorder>(
-                                                          RoundedRectangleBorder(
-                                                            borderRadius:
-                                                            BorderRadius.circular(8),
-                                                          )),
-                                                      padding: MaterialStateProperty
-                                                          .all<EdgeInsets>(
-                                                          EdgeInsets.symmetric(
-                                                              horizontal: 2.w,
-                                                              vertical: 3.w))),
-                                                ),
-                                                TextButton(
-                                                  onPressed: () {
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(
-                                                    S.of(context)!.cancel,
-                                                    style: Theme.of(context)
-                                                        .appBarTheme
-                                                        .titleTextStyle,
-                                                  ),
-                                                ),
-                                              ],
-                                              content: Text(
-                                                S
-                                                    .of(context)!
-                                                    .areYouSureToCloseThisClaim,
-                                                style: Theme.of(context)
-                                                    .appBarTheme
-                                                    .titleTextStyle,
-                                              ),
-                                            );
-                                          },
-                                        );
-                                        // mPresenter.closeClaimApiCall(pr.instance.referenceId);
-                                      },
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            decoration: BoxDecoration(
-                                                color: MColors.primary_color
-                                                    .withOpacity(0.08),
-                                                shape: BoxShape.circle),
-                                            padding: EdgeInsets.all(4),
-                                            child: SvgPicture.asset(
-                                              ImageUtils.getSVGPath("trash"),
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          Gaps.hGap8,
-                                          Text(
-                                            S.of(context)!.closeClaim,
-                                            style: TextStyle(fontSize: Dimens.font_sp14,color: Colors.white),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Gaps.vGap12,
-                               pr.instance.rate != null ? AppHeadline(title: "Rating") : const SizedBox(),
-                                Gaps.vGap12,
-                                pr.instance.rate != null ?  Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: Colors.grey.shade300),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text("My Rating",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium),
-                                      const SizedBox(height: 8),
-                                      Row(
-                                        children: List.generate(5, (index) {
-                                          if (index < double.parse(pr.instance.rate)) {
-                                            return Icon(Icons.star,
-                                                color: Colors.amber, size: 24);
-                                          } else if (index < double.parse(pr.instance.rate) &&
-                                              double.parse(pr.instance.rate) - index >= 0.5) {
-                                            return Icon(Icons.star_half,
-                                                color: Colors.amber, size: 24);
-                                          } else {
-                                            return Icon(Icons.star_border,
-                                                color: Colors.grey.shade400,
-                                                size: 24);
-                                          }
-                                        }),
-                                      ),
-                                      if (pr.instance.feedback != null &&
-                                          pr.instance.feedback!.trim().isNotEmpty) ...[
-                                        const SizedBox(height: 12),
-                                        Text("My Feedback",
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleSmall),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          pr.instance.feedback!,
-                                          style:
-                                              TextStyle(color: Colors.grey.shade800),
-                                        ),
-                                      ]
-                                    ],
-                                  ),
-                                ) : const SizedBox(),
-                                Gaps.vGap12,
-                               pr.instance.rate == null ?  Visibility(
-                                  visible:
-                                      pr.instance.status.toLowerCase() == "closed" ||
-                                          pr.instance.status == "مغلق" ||
-                                          pr.instance.status.toLowerCase() ==
-                                              "cancelled" ||
-                                          pr.instance.status == "ملغي",
-                                  child: ElevatedButton(
-                                    onPressed: (){
-                                    },
-                                    style: ElevatedButton.styleFrom(backgroundColor: MColors.primary_color),
-                                    child: InkWell(
-                                      onTap: () {
-                                        showRatingDialog(context,pr.instance.referenceId);
-                                      },
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            decoration: BoxDecoration(
-                                                color: MColors.primary_color
-                                                    .withOpacity(0.08),
-                                                shape: BoxShape.circle),
-                                            padding: EdgeInsets.all(4),
-                                            child: SvgPicture.asset(
-                                              width: 20,
-                                              height: 20,
-                                              ImageUtils.getSVGPath("star"),
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          Gaps.hGap8,
-                                          Text(
-                                            S.of(context)!.rate,
-                                            style: TextStyle(fontSize: Dimens.font_sp14,color: Colors.white),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ) : const SizedBox(),
-                              ],
-                            ),
-                          ),
-                        ]),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-              )
-            : Center(child: SizedBox.shrink()),
+              ),
+              Expanded(child: claim == null ? const SizedBox.shrink() : _buildBody(context, claim)),
+            ],
+          ),
+        ),
       );
     });
   }
 
-  @override
-  ClaimsDetailsPresenter createPresenter() {
-    return ClaimsDetailsPresenter();
+  Widget _buildBody(BuildContext context, dynamic claim) {
+    final String status = claim.status ?? '';
+    final files = (claim.files as List<dynamic>? ?? [])
+        .map((f) => f is Map ? (f['file_url'] ?? '').toString() : f.toString())
+        .toList();
+    final updates = (claim.comments?.data ?? const [])
+        .map<UpdateEntry>((c) => UpdateEntry(
+              html: c.comment,
+              createdAt: c.createdAt,
+              files: (c.files ?? const [])
+                  .map<String>((f) => f is Map ? (f['file_url'] ?? '').toString() : f.toString())
+                  .toList(),
+            ))
+        .toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppUi.pagePadding, 4, AppUi.pagePadding, AppUi.pagePadding),
+      children: [
+        // ── Building guidance (only while the claim is not finished) ──
+        if (!_isCompleted(status) && !_isClosedOrCancelled(status))
+          GuidanceNotice(message: provider.guidanceMessage),
+        // ── Request data ──
+        InfoCard(
+          child: Column(
+            children: [
+              CardHeader(
+                title: '${S.of(context).claimNumber} ${AppUi.ltr(claim.referenceId)}', // same number as the list card
+                subtitle: claim.unit?.building,
+                trailing: StatusChip(label: status, color: StatusColors.of(context, status)),
+              ),
+              InfoRow(label: S.of(context).yourBuilding, value: claim.unit?.building),
+              InfoRow(label: S.of(context).yourUnit, value: claim.unit?.name),
+              InfoRow(label: S.of(context).claimCategory, value: claim.category?.name),
+              InfoRow(label: S.of(context).claimSubCategory, value: claim.subCategory?.name),
+              InfoRow(label: S.of(context).claimType, value: claim.type?.name),
+              InfoRow(label: S.of(context).priority, value: claim.priority),
+              InfoRow(
+                label: S.of(context).availableTime,
+                value: "${claim.availableDate ?? ''} - ${widget.claimsDataBean?.availableTime ?? ''}",
+              ),
+              InfoRow(label: S.of(context).createdAt, value: Utils.formatDate(claim.createdAt)),
+            ],
+          ),
+        ),
+        // ── Description ──
+        SectionTitle(S.of(context).description),
+        const SizedBox(height: 8),
+        InfoCard(
+          child: Text(
+            (claim.description ?? '').toString().trim().isEmpty ? S.of(context).na : claim.description,
+            style: TextStyle(fontSize: 14, height: 1.4, color: AppUi.valueText(context)),
+          ),
+        ),
+        // ── Attachments ──
+        SectionTitle(S.of(context).imagesAndDocuments),
+        const SizedBox(height: 8),
+        InfoCard(child: RemoteFilesStrip(urls: files)),
+        // ── Updates ──
+        UpdatesSection(entries: updates),
+        // ── Rating ──
+        if (claim.rate != null) _buildRatingCard(context, claim),
+        const SizedBox(height: 4),
+        // ── Actions ──
+        ..._buildActions(context, claim, status),
+      ],
+    );
   }
+
+  Widget _buildRatingCard(BuildContext context, dynamic claim) {
+    final rate = double.tryParse(claim.rate.toString()) ?? 0;
+    final String? feedback = claim.feedback?.toString();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(S.of(context).rating),
+        const SizedBox(height: 8),
+        InfoCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(S.of(context).myRating, style: TextStyle(fontSize: 13, color: AppUi.labelText(context))),
+              const SizedBox(height: 6),
+              Row(
+                children: List.generate(5, (i) {
+                  final icon = i + 1 <= rate
+                      ? Icons.star_rounded
+                      : (i + 0.5 <= rate ? Icons.star_half_rounded : Icons.star_border_rounded);
+                  return Icon(icon, size: 24, color: i < rate ? Colors.amber : AppUi.hintText(context));
+                }),
+              ),
+              if (feedback != null && feedback.trim().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(S.of(context).myFeedback, style: TextStyle(fontSize: 13, color: AppUi.labelText(context))),
+                const SizedBox(height: 4),
+                Text(feedback, style: TextStyle(fontSize: 14, color: AppUi.valueText(context))),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildActions(BuildContext context, dynamic claim, String status) {
+    final buttons = <Widget>[
+      if (!_isClosedOrCancelled(status))
+        AppButton(
+          label: S.of(context).update,
+          icon: Icons.refresh_rounded,
+          color: AppUi.blue,
+          showLoader: false,
+          onPressed: _openUpdateSheet,
+        ),
+      if (_isNew(status))
+        AppButton(
+          label: S.of(context).cancelClaim,
+          icon: Icons.delete_outline_rounded,
+          color: AppUi.red,
+          showLoader: false,
+          onPressed: () => _confirmCancelOrClose(isCancel: true, referenceId: claim.referenceId),
+        ),
+      if (_isCompleted(status))
+        AppButton(
+          label: S.of(context).closeClaim,
+          icon: Icons.task_alt_rounded,
+          color: AppUi.red,
+          showLoader: false,
+          onPressed: () => _confirmCancelOrClose(isCancel: false, referenceId: claim.referenceId),
+        ),
+      if (claim.rate == null && _isClosedOrCancelled(status))
+        AppButton(
+          label: S.of(context).rate,
+          icon: Icons.star_rounded,
+          color: AppUi.green,
+          showLoader: false,
+          onPressed: () => _openRatingDialog(claim.referenceId),
+        ),
+    ];
+    return [
+      for (var i = 0; i < buttons.length; i++) ...[
+        if (i > 0) const SizedBox(height: AppUi.gap),
+        buttons[i],
+      ],
+    ];
+  }
+
+  @override
+  ClaimsDetailsPresenter createPresenter() => ClaimsDetailsPresenter();
 
   @override
   bool get wantKeepAlive => true;

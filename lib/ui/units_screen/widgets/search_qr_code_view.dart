@@ -1,7 +1,10 @@
 import 'package:Cliamizer/ui/units_screen/units_presenter.dart';
 import 'package:Cliamizer/ui/units_screen/units_provider.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:Cliamizer/ui/scanner_screen/scanner_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
@@ -9,7 +12,6 @@ import 'package:sizer/sizer.dart';
 import '../../../generated/l10n.dart';
 import '../../../res/colors.dart';
 import '../../../res/gaps.dart';
-import '../../../res/styles.dart';
 import 'build_qrcode_field.dart';
 
 enum UnitSearchOption {
@@ -21,7 +23,7 @@ enum UnitSearchOption {
 }
 
 class SearchAboutUnitByQR extends StatefulWidget {
-  const SearchAboutUnitByQR({
+  const  SearchAboutUnitByQR({
     Key? key,
     required this.provider,
     required this.presenter,
@@ -115,22 +117,7 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
               Gaps.vGap16,
               ...options.map((o) => _buildRadioTile(context, o)),
               Gaps.vGap8,
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _onNext,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: MColors.primary_color,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    padding: EdgeInsets.symmetric(vertical: 2.w),
-                  ),
-                  child: Text(
-                    S.of(context)!.next,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
+              AppButton(label: S.of(context).next, showLoader: false, onPressed: _onNext),
             ],
           ),
         ),
@@ -146,10 +133,10 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppUi.fieldFill(context),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? MColors.primary_color : const Color(0xffE5E5E5),
+            color: isSelected ? MColors.primary_color : AppUi.border(context),
             width: 1.2,
           ),
         ),
@@ -186,7 +173,7 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
-                  color: isSelected ? MColors.primary_text_color : MColors.light_text_color,
+                  color: isSelected ? AppUi.valueText(context) : AppUi.labelText(context),
                 ),
                 softWrap: true,
               ),
@@ -230,95 +217,62 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
                 ),
                 Gaps.vGap16,
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(
-                      height: 5.h,
-                      width: 40.w,
-                      child: ElevatedButton.icon(
+                    Expanded(
+                      child: AppButton(
+                        label: S.of(context).paste,
+                        icon: Icons.assignment_outlined,
+                        color: AppUi.blue,
+                        showLoader: false,
                         onPressed: () async {
                           final data = await Clipboard.getData(Clipboard.kTextPlain);
-                          if (data?.text != null) pr.qrCode.text = data!.text!;
+                          if (data?.text != null) pr.qrCode.text = data!.text!.trim();
                         },
-                        icon: const Icon(Icons.content_paste_rounded, size: 16, color: Colors.white),
-                        label: Text(S.of(context)!.paste,style: TextStyle(fontSize: 15,color: Colors.white),),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: MColors.primary_color,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          padding: EdgeInsets.symmetric(vertical: 2.w),
-                        ),
                       ),
                     ),
-
-                    SizedBox(width: 2.w),
-
-                    SizedBox(
-                      height: 5.h,
-                      width: 40.w,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          if (pr.qrCode.text.isEmpty) {
-                            widget.presenter.view.showToasts(
-                              S.of(context)!.pleaseEnterQrCode,
-                              'warning',
-                            );
-                          } else {
-                            widget.presenter.checkLinkHasParams(pr.qrCode.text);
-                          }
-                        },
-                        icon: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white),
-                        label: Text(
-                          S.of(context)!.scan,
-                          style: const TextStyle(color: Colors.white,fontSize: 15),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: MColors.primary_color,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                    const SizedBox(width: AppUi.gap),
+                    Expanded(
+                      child: AppButton(
+                        label: S.of(context).scan,
+                        icon: Icons.qr_code_scanner_rounded,
+                        color: AppUi.red,
+                        showLoader: false,
+                        onPressed: () => Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (_) => ScannerScreen(onScanDone: (value) => pr.qrCode.text = value),
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 2.w),
                         ),
                       ),
                     ),
                   ],
                 ),
-                Gaps.vGap16,
+                const SizedBox(height: AppUi.gap),
                 BuildQRCodeField(provider: widget.provider),
                 Gaps.vGap8,
                 Text(
-                  S.of(context)!.qrCodeTip,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 11, color: MColors.light_text_color),
+                  S.of(context).qrCodeTip,
+                  style: TextStyle(fontSize: 11, color: AppUi.labelText(context)),
                 ),
-                Gaps.vGap16,
-                SizedBox(
-                  height: 5.5.h,
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      if (pr.qrCode.text.isEmpty) {
-                        widget.presenter.view.showToasts(S.of(context)!.pleaseEnterQrCode, 'warning');
-                      } else {
-                        widget.presenter.checkLinkHasParams(pr.qrCode.text);
-                      }
-                    },
-                    icon: const Icon(Icons.search_rounded, color: Colors.white, size: 20),
-                    label: Text(S.of(context)!.search, style: const TextStyle(color: Colors.white,fontSize: 15)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MColors.primary_color,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: EdgeInsets.symmetric(vertical: 3.w),
-                    ),
-                  ),
+                const SizedBox(height: AppUi.gap),
+                AppButton(
+                  label: S.of(context).search,
+                  icon: Icons.search_rounded,
+                  color: AppUi.green,
+                  height: 52,
+                  showLoader: false, // lookup shows the screen loader itself
+                  onPressed: () {
+                    if (pr.qrCode.text.isEmpty) {
+                      widget.presenter.view.showToasts(S.of(context).pleaseEnterQrCode, 'warning');
+                      return null;
+                    }
+                    return widget.presenter.checkLinkHasParams(pr.qrCode.text);
+                  },
                 ),
-                Gaps.vGap8,
-                Visibility(
-                  visible: pr.message != null,
-                  child: Container(
+                // Error box only when there is something to show.
+                if ((pr.message ?? '').trim().isNotEmpty) ...[
+                  Gaps.vGap8,
+                  Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
@@ -327,13 +281,10 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
                     ),
                     child: Text(
                       pr.message ?? "",
-                      style: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
-                        color: const Color(0xffDA1414),
-                        fontSize: 12,
-                      ),
+                      style: const TextStyle(color: Color(0xffDA1414), fontSize: 12),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -352,22 +303,22 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
     switch (_selectedOption) {
       case UnitSearchOption.mobileNumber:
         dynamicLabel = S.of(context)!.mobileNumber;
-        dynamicHint  = S.of(context)!.mobileNumber;
+        dynamicHint  = S.of(context).enterYourMobileHere;
         dynamicKeyboard = TextInputType.phone;
         break;
       case UnitSearchOption.emailID:
         dynamicLabel = S.of(context)!.emailID;
-        dynamicHint  = S.of(context)!.emailID;
+        dynamicHint  = S.of(context).enterYourEmailHere;
         dynamicKeyboard = TextInputType.emailAddress;
         break;
       case UnitSearchOption.nationalID:
         dynamicLabel = S.of(context)!.nationalIDTradeLicense;
-        dynamicHint  = S.of(context)!.nationalIDTradeLicense;
+        dynamicHint  = S.of(context).enterYourNationalIdHere;
         dynamicKeyboard = TextInputType.text;
         break;
       case UnitSearchOption.passportNumber:
         dynamicLabel = S.of(context)!.passportNumber;
-        dynamicHint  = S.of(context)!.passportNumber;
+        dynamicHint  = S.of(context).enterYourPassportHere;
         dynamicKeyboard = TextInputType.text;
         break;
       default:
@@ -407,7 +358,7 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
                Gaps.vGap5,
               _buildTextField(
                 controller: _contractNumberController,
-                hint: S.of(context)!.contractNumber,
+                hint: S.of(context).enterContractNumberHere,
                 keyboardType: TextInputType.text,
               ),
               Gaps.vGap8,
@@ -418,7 +369,7 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
                 child: AbsorbPointer(
                   child: _buildTextField(
                     controller: _contractStartDateController,
-                    hint: S.of(context)!.contractStartDate,
+                    hint: S.of(context).enterContractStartDateHere,
                     keyboardType: TextInputType.none,
                     suffixIcon: Icon(
                       Icons.calendar_month_rounded,
@@ -449,20 +400,13 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
               // ),
               Gaps.vGap8,
 
-              SizedBox(
-                height: 5.5.h,
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => _onSearchOtherOption(context, dynamicLabel),
-                  icon: const Icon(Icons.search_rounded, color: Colors.white, size: 20),
-                  label: Text(S.of(context)!.search, style: const TextStyle(color: Colors.white,fontSize: 15)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: MColors.primary_color,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    padding: EdgeInsets.symmetric(vertical: 3.w),
-                  ),
-                ),
+              AppButton(
+                label: S.of(context).search,
+                icon: Icons.search_rounded,
+                color: AppUi.green,
+                height: 52,
+                showLoader: false, // lookup shows the screen loader itself
+                onPressed: () => _onSearchOtherOption(context, dynamicLabel),
               ),
             ],
           ),
@@ -527,7 +471,7 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
   // ─────────────────────────────────────────────────────────────────────────
   // Search handler for non-QR options — calls the presenter API
   // ─────────────────────────────────────────────────────────────────────────
-  void _onSearchOtherOption(BuildContext context, String dynamicLabel) {
+  Future<void>? _onSearchOtherOption(BuildContext context, String dynamicLabel) {
     String _getSearchType() {
       switch (_selectedOption) {
         case UnitSearchOption.mobileNumber:
@@ -545,22 +489,22 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
     if (_dynamicFieldController.text.isEmpty) {
       widget.presenter.view.showToasts(
           '${S.of(context)!.pleaseEnter} $dynamicLabel', 'warning');
-      return;
+      return null;
     }
     if (_contractNumberController.text.isEmpty) {
       widget.presenter.view.showToasts(
           '${S.of(context)!.pleaseEnter} ${S.of(context)!.contractNumber}', 'warning');
-      return;
+      return null;
     }
     if (_contractStartDateController.text.isEmpty) {
       widget.presenter.view.showToasts(
           '${S.of(context)!.pleaseEnter} ${S.of(context)!.contractStartDate}', 'warning');
-      return;
+      return null;
     }
 
 
 
-    widget.presenter.searchUnitByDetails(
+    return widget.presenter.searchUnitByDetails(
       {
         'type': _getSearchType(),
         'value': _dynamicFieldController.text.trim(),
@@ -585,9 +529,11 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
           '* ',
           style: TextStyle(color: MColors.primary_color, fontWeight: FontWeight.w600, fontSize: 13),
         ),
-        Text(
-          label,
-          style: TextStyle(color: MColors.primary_text_color, fontWeight: FontWeight.w500, fontSize: 13),
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(color: AppUi.valueText(context), fontWeight: FontWeight.w500, fontSize: 13),
+          ),
         ),
         // const SizedBox(width: 8),
         // Text(
@@ -607,17 +553,17 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      style: MTextStyles.textDark14,
+      style: AppUi.fieldText(context, size: 14),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: Theme.of(context).textTheme.titleSmall,
+        hintStyle: AppUi.fieldHint(context, size: 13),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppUi.fieldFill(context),
         contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w),
         suffixIcon: suffixIcon,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xffE5E5E5), width: 1),
+          borderSide: BorderSide(color: AppUi.border(context), width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -636,9 +582,11 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
           margin: EdgeInsetsDirectional.only(end: 2.w),
           decoration: BoxDecoration(color: MColors.primary_color, borderRadius: BorderRadius.circular(4)),
         ),
-        Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: MColors.primary_text_color),
+        Flexible(
+          child: Text(
+            title,
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppUi.valueText(context)),
+          ),
         ),
       ],
     );

@@ -37,7 +37,7 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
   @override
   void initState() {
     pr = context.read<MainProvider>();
-    pr.tabController = TabController(vsync: this, length: 4,initialIndex: widget.index);
+    pr.attachTabController(TabController(vsync: this, length: 4, initialIndex: widget.index));
     pr.tabController.addListener(_handleTabSelection);
   super.initState();
   }
@@ -76,9 +76,18 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
                   MoreScreen(),
                 ],
               ),
+              // Android 15 (targetSdk 35) draws apps edge-to-edge, so the
+              // system navigation bar overlaps the app unless we add its
+              // inset (seen on Galaxy S25 Ultra). viewPadding.bottom is 0 on
+              // devices without an overlapping bar.
               bottomNavigationBar: Container(
-                height: 10.h,
-                padding: EdgeInsets.only(top: 1.h, left: 1.w, right: 1.w,bottom: 1.h),
+                height: 64 + MediaQuery.of(context).viewPadding.bottom,
+                padding: EdgeInsets.only(
+                  top: 4,
+                  left: 1.w,
+                  right: 1.w,
+                  bottom: MediaQuery.of(context).viewPadding.bottom + 4,
+                ),
                 color: Theme.of(context).bottomNavigationBarTheme.backgroundColor,
                 child: TabBar(
                   controller: pr.tabController,
@@ -98,7 +107,7 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
                             : Colors.red,
 
 
-                        width: 16.sp,
+                        width: 14.5,
                       ),
                       text: S.of(context)!.home,
                     ),
@@ -110,7 +119,7 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
                             : Colors.red,
 
 
-                        width: 15.sp,
+                        width: 12.5,
                       ),
                       text: S.of(context)!.claims,
                     ),
@@ -121,7 +130,7 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
                             ? Colors.red
                             : Colors.red,
 
-                        width: 18.sp,
+                        width: 18,
                       ),
                       text: S.of(context)!.units,
                     ),
@@ -132,7 +141,7 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
                             ? Colors.red
                             : Colors.red,
 
-                        size: 18.sp,
+                        size: 18,
                       ),
                       text: S.of(context)!.more,
                     ),

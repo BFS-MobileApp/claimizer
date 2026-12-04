@@ -1,6 +1,9 @@
 import 'package:Cliamizer/ui/claims_screen/ClaimsPresenter.dart';
 import 'package:Cliamizer/ui/claims_screen/ClaimsProvider.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
@@ -30,7 +33,7 @@ class ClaimTypeGrid extends StatelessWidget {
                         physics: NeverScrollableScrollPhysics(),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 3,
-                          childAspectRatio: 1.0,
+                          childAspectRatio: 1.5,
                           crossAxisSpacing: 8.0,
                           mainAxisSpacing: 8.0,
                         ),
@@ -46,16 +49,13 @@ class ClaimTypeGrid extends StatelessWidget {
                               padding: EdgeInsets.all(8),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                  color: pr.selectedClaimTypeIndex == index ? MColors.primary_color : Colors.white,
+                                  color: pr.selectedClaimTypeIndex == index ? MColors.primary_color : AppUi.surface(context),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: MColors.dividerColor.withOpacity(.6), width: 2)),
-                              child: Text(
-                                pr.claimTypeList[index].name!,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: pr.selectedClaimTypeIndex == index ? Colors.white : Colors.black,
-                                ),
+                                  border: Border.all(color: AppUi.border(context), width: 1.2)),
+                              child: TileLabel(group: _tileGroup, 
+                                pr.claimTypeList[index].name ?? '',
+                                maxLines: 3,
+                                color: pr.selectedClaimTypeIndex == index ? Colors.white : AppUi.valueText(context),
                               ),
                             ),
                           );
@@ -67,8 +67,11 @@ class ClaimTypeGrid extends StatelessWidget {
                               presenter.getClaimTypeApiCall(id);
                             },
                           )
-                        : ClaimsLoading(),
+                        : const TileGridSkeleton(),
               ],
             ));
   }
 }
+
+/// Shared text size for every tile of this grid.
+final AutoSizeGroup _tileGroup = AutoSizeGroup();

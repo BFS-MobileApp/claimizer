@@ -33,10 +33,10 @@ class _DefaultFlutterMapState extends State<DefaultFlutterMap> {
       height: 25.h,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10.sp),
+        borderRadius: BorderRadius.circular(5.5),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10.sp),
+        borderRadius: BorderRadius.circular(5.5),
         child: FlutterMap(
           options: MapOptions(
             interactiveFlags: InteractiveFlag.pinchZoom,
@@ -68,7 +68,7 @@ class _DefaultFlutterMapState extends State<DefaultFlutterMap> {
                             fit: BoxFit.fitWidth,
                             child: Text(
                               widget.title,
-                              style: TextStyle(fontSize: 6.sp),
+                              style: TextStyle(fontSize: 9),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -77,7 +77,7 @@ class _DefaultFlutterMapState extends State<DefaultFlutterMap> {
                         Icon(
                           Icons.location_pin,
                           color: MColors.primary_color,
-                          size: 15.sp,
+                          size: 12.5,
                         ),
                       ],
                     ),
@@ -95,7 +95,7 @@ class _DefaultFlutterMapState extends State<DefaultFlutterMap> {
                 style: Theme.of(context).textTheme.caption!.copyWith(
                   color: MColors.font_color,
                   fontWeight: FontWeight.w600,
-                  fontSize: 6.sp,
+                  fontSize: 9,
                 ),
               ),
             ),

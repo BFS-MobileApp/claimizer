@@ -2038,6 +2038,646 @@ class S {
       args: [],
     );
   }
+
+  /// `Sending...`
+  String get sending {
+    return Intl.message('Sending...', name: 'sending', desc: '', args: []);
+  }
+
+  /// `Images & Documents`
+  String get imagesAndDocuments {
+    return Intl.message(
+      'Images & Documents',
+      name: 'imagesAndDocuments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap to upload`
+  String get tapToUpload {
+    return Intl.message(
+      'Tap to upload',
+      name: 'tapToUpload',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `JPG, JPEG, PNG, or PDF up to 5 MB`
+  String get uploadFormatsHint {
+    return Intl.message(
+      'JPG, JPEG, PNG, or PDF up to 5 MB',
+      name: 'uploadFormatsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pick Image`
+  String get pickImage {
+    return Intl.message('Pick Image', name: 'pickImage', desc: '', args: []);
+  }
+
+  /// `Choose File`
+  String get chooseFile {
+    return Intl.message('Choose File', name: 'chooseFile', desc: '', args: []);
+  }
+
+  /// `Take Photo`
+  String get takePhotoCamera {
+    return Intl.message(
+      'Take Photo',
+      name: 'takePhotoCamera',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only JPG, JPEG, PNG or PDF files are allowed`
+  String get unsupportedFileType {
+    return Intl.message(
+      'Only JPG, JPEG, PNG or PDF files are allowed',
+      name: 'unsupportedFileType',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `File is larger than 5 MB`
+  String get fileTooLarge {
+    return Intl.message(
+      'File is larger than 5 MB',
+      name: 'fileTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Claim Update`
+  String get claimUpdate {
+    return Intl.message(
+      'Claim Update',
+      name: 'claimUpdate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your update here`
+  String get enterYourUpdateHere {
+    return Intl.message(
+      'Enter your update here',
+      name: 'enterYourUpdateHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your Unlink Reason Here`
+  String get enterUnlinkReasonHere {
+    return Intl.message(
+      'Enter your Unlink Reason Here',
+      name: 'enterUnlinkReasonHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Contract No Here`
+  String get enterContractNoHere {
+    return Intl.message(
+      'Enter Contract No Here',
+      name: 'enterContractNoHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your Renew Notes Here`
+  String get enterRenewNotesHere {
+    return Intl.message(
+      'Enter your Renew Notes Here',
+      name: 'enterRenewNotesHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contract Copy`
+  String get contractCopy {
+    return Intl.message(
+      'Contract Copy',
+      name: 'contractCopy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ID Image`
+  String get idImage {
+    return Intl.message('ID Image', name: 'idImage', desc: '', args: []);
+  }
+
+  /// `Cancel This Claim?`
+  String get cancelThisClaim {
+    return Intl.message(
+      'Cancel This Claim?',
+      name: 'cancelThisClaim',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to cancel this claim? This action cannot be undone.`
+  String get cancelClaimWarning {
+    return Intl.message(
+      'Are you sure you want to cancel this claim? This action cannot be undone.',
+      name: 'cancelClaimWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Close This Claim?`
+  String get closeThisClaim {
+    return Intl.message(
+      'Close This Claim?',
+      name: 'closeThisClaim',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to close this claim? This action cannot be undone.`
+  String get closeClaimWarning {
+    return Intl.message(
+      'Are you sure you want to close this claim? This action cannot be undone.',
+      name: 'closeClaimWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rate Our Service`
+  String get rateOurService {
+    return Intl.message(
+      'Rate Our Service',
+      name: 'rateOurService',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How Would You Rate Our Service?`
+  String get howWouldYouRateOurService {
+    return Intl.message(
+      'How Would You Rate Our Service?',
+      name: 'howWouldYouRateOurService',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Feedback`
+  String get feedback {
+    return Intl.message('Feedback', name: 'feedback', desc: '', args: []);
+  }
+
+  /// `write your feedback here`
+  String get writeYourFeedbackHere {
+    return Intl.message(
+      'write your feedback here',
+      name: 'writeYourFeedbackHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submit`
+  String get submit {
+    return Intl.message('Submit', name: 'submit', desc: '', args: []);
+  }
+
+  /// `Please select a rating`
+  String get pleaseSelectRating {
+    return Intl.message(
+      'Please select a rating',
+      name: 'pleaseSelectRating',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rating`
+  String get rating {
+    return Intl.message('Rating', name: 'rating', desc: '', args: []);
+  }
+
+  /// `My Rating`
+  String get myRating {
+    return Intl.message('My Rating', name: 'myRating', desc: '', args: []);
+  }
+
+  /// `My Feedback`
+  String get myFeedback {
+    return Intl.message('My Feedback', name: 'myFeedback', desc: '', args: []);
+  }
+
+  /// `Paste Your QR Code / Unit Link Here`
+  String get pasteQrCodeHere {
+    return Intl.message(
+      'Paste Your QR Code / Unit Link Here',
+      name: 'pasteQrCodeHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Your Tenant Mobile Here`
+  String get enterYourMobileHere {
+    return Intl.message(
+      'Enter Your Tenant Mobile Here',
+      name: 'enterYourMobileHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Your Email Here`
+  String get enterYourEmailHere {
+    return Intl.message(
+      'Enter Your Email Here',
+      name: 'enterYourEmailHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Your National ID / Trade License Here`
+  String get enterYourNationalIdHere {
+    return Intl.message(
+      'Enter Your National ID / Trade License Here',
+      name: 'enterYourNationalIdHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Your Passport Number Here`
+  String get enterYourPassportHere {
+    return Intl.message(
+      'Enter Your Passport Number Here',
+      name: 'enterYourPassportHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Your Contract Number Here`
+  String get enterContractNumberHere {
+    return Intl.message(
+      'Enter Your Contract Number Here',
+      name: 'enterContractNumberHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Contract Start Date`
+  String get enterContractStartDateHere {
+    return Intl.message(
+      'Enter Contract Start Date',
+      name: 'enterContractStartDateHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add Your Unit`
+  String get addYourUnit {
+    return Intl.message(
+      'Add Your Unit',
+      name: 'addYourUnit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Link Requests`
+  String get linkRequests {
+    return Intl.message(
+      'Link Requests',
+      name: 'linkRequests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `My Units`
+  String get myUnits {
+    return Intl.message('My Units', name: 'myUnits', desc: '', args: []);
+  }
+
+  /// `Create New Claim`
+  String get createNewClaim {
+    return Intl.message(
+      'Create New Claim',
+      name: 'createNewClaim',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add New Unit`
+  String get createNewLinkRequest {
+    return Intl.message(
+      'Add New Unit',
+      name: 'createNewLinkRequest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Claim #`
+  String get claimNumber {
+    return Intl.message('Claim #', name: 'claimNumber', desc: '', args: []);
+  }
+
+  /// `Welcome to Claimizer!`
+  String get welcomeToClaimizer {
+    return Intl.message(
+      'Welcome to Claimizer!',
+      name: 'welcomeToClaimizer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You’re signed in with a temporary password. To get started, please complete your profile, verify your email, and set a secure new password below.`
+  String get tempUserSubtitle {
+    return Intl.message(
+      'You’re signed in with a temporary password. To get started, please complete your profile, verify your email, and set a secure new password below.',
+      name: 'tempUserSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use another Email`
+  String get useAnotherEmail {
+    return Intl.message(
+      'Use another Email',
+      name: 'useAnotherEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm Email`
+  String get confirmEmail {
+    return Intl.message(
+      'Confirm Email',
+      name: 'confirmEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mobile`
+  String get mobile {
+    return Intl.message('Mobile', name: 'mobile', desc: '', args: []);
+  }
+
+  /// `New Password`
+  String get newPassword {
+    return Intl.message(
+      'New Password',
+      name: 'newPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New Password Confirmation`
+  String get newPasswordConfirmation {
+    return Intl.message(
+      'New Password Confirmation',
+      name: 'newPasswordConfirmation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Important: Please keep your new password safe. You’ll use it along with your email for all future logins.`
+  String get keepPasswordSafeNotice {
+    return Intl.message(
+      'Important: Please keep your new password safe. You’ll use it along with your email for all future logins.',
+      name: 'keepPasswordSafeNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `CONTINUE`
+  String get continueText {
+    return Intl.message('CONTINUE', name: 'continueText', desc: '', args: []);
+  }
+
+  /// `Emails do not match`
+  String get emailsDoNotMatch {
+    return Intl.message(
+      'Emails do not match',
+      name: 'emailsDoNotMatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passwords do not match`
+  String get passwordsDoNotMatch {
+    return Intl.message(
+      'Passwords do not match',
+      name: 'passwordsDoNotMatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Password must be at least 8 characters and include letters and numbers`
+  String get passwordStrengthRule {
+    return Intl.message(
+      'Password must be at least 8 characters and include letters and numbers',
+      name: 'passwordStrengthRule',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This field is required`
+  String get fieldRequired {
+    return Intl.message(
+      'This field is required',
+      name: 'fieldRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Claimizer`
+  String get appTitle {
+    return Intl.message('Claimizer', name: 'appTitle', desc: '', args: []);
+  }
+
+  /// `In Partnership With`
+  String get inPartnershipWith {
+    return Intl.message(
+      'In Partnership With',
+      name: 'inPartnershipWith',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `From`
+  String get fromLabel {
+    return Intl.message('From', name: 'fromLabel', desc: '', args: []);
+  }
+
+  /// `Be Falcon Solutions`
+  String get beFalconSolutions {
+    return Intl.message(
+      'Be Falcon Solutions',
+      name: 'beFalconSolutions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Version`
+  String get versionLabel {
+    return Intl.message('Version', name: 'versionLabel', desc: '', args: []);
+  }
+
+  /// `Email or username`
+  String get emailOrUsername {
+    return Intl.message(
+      'Email or username',
+      name: 'emailOrUsername',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This user does not exist`
+  String get userNotFound {
+    return Intl.message(
+      'This user does not exist',
+      name: 'userNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The password is incorrect`
+  String get wrongPassword {
+    return Intl.message(
+      'The password is incorrect',
+      name: 'wrongPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This account is already activated. Please log in with your email.`
+  String get accountAlreadyActivated {
+    return Intl.message(
+      'This account is already activated. Please log in with your email.',
+      name: 'accountAlreadyActivated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use Another Email`
+  String get useAnotherEmailTitle {
+    return Intl.message(
+      'Use Another Email',
+      name: 'useAnotherEmailTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your new email`
+  String get enterNewEmail {
+    return Intl.message(
+      'Enter your new email',
+      name: 'enterNewEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send Verification`
+  String get sendVerificationCode {
+    return Intl.message(
+      'Send Verification',
+      name: 'sendVerificationCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A verification email has been sent to {email}. Once you verify it, you can use this email.`
+  String verificationSentNotice(Object email) {
+    return Intl.message(
+      'A verification email has been sent to $email. Once you verify it, you can use this email.',
+      name: 'verificationSentNotice',
+      desc: '',
+      args: [email],
+    );
+  }
+
+  /// `Your account is already activated. Please log in with your email and new password, not the temporary username.`
+  String get loginWithEmailNotTemp {
+    return Intl.message(
+      'Your account is already activated. Please log in with your email and new password, not the temporary username.',
+      name: 'loginWithEmailNotTemp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please verify your email first. Check your inbox for the verification email, then press Continue again.`
+  String get pleaseVerifyEmail {
+    return Intl.message(
+      'Please verify your email first. Check your inbox for the verification email, then press Continue again.',
+      name: 'pleaseVerifyEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This is a staff account and cannot be used in the tenant app.`
+  String get staffAccountCannotLogin {
+    return Intl.message(
+      'This is a staff account and cannot be used in the tenant app.',
+      name: 'staffAccountCannotLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email or username is required`
+  String get emailOrUsernameRequired {
+    return Intl.message(
+      'Email or username is required',
+      name: 'emailOrUsernameRequired',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

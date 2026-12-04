@@ -45,7 +45,7 @@ class GadawlBottomNavigationBar extends StatelessWidget {
                   color: provider.currentTabSelect  == 0
                       ? MColors.primary_color
                       : MColors.tabsTextColor,
-                  fontSize: 8.sp),
+                  fontSize: 9),
               maxLines: 1,
             ),
           ),
@@ -63,7 +63,7 @@ class GadawlBottomNavigationBar extends StatelessWidget {
                   color: provider.currentTabSelect  == 1
                       ? MColors.primary_color
                       : MColors.tabsTextColor,
-                  fontSize: 8.sp),
+                  fontSize: 9),
               maxLines: 1,
             ),
           ),
@@ -81,7 +81,7 @@ class GadawlBottomNavigationBar extends StatelessWidget {
                   color: provider.currentTabSelect  == 2
                       ? MColors.primary_color
                       : MColors.tabsTextColor,
-                  fontSize: 8.sp),
+                  fontSize: 9),
               maxLines: 1,
             ),
 
@@ -101,7 +101,7 @@ class GadawlBottomNavigationBar extends StatelessWidget {
                   color: provider.currentTabSelect  == 3
                       ? MColors.primary_color
                       : MColors.tabsTextColor,
-                  fontSize: 8.sp),
+                  fontSize: 9),
               maxLines: 1,
             ),
           ),

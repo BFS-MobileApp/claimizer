@@ -5,6 +5,7 @@ import 'package:Cliamizer/res/size_utils.dart';
 import 'package:Cliamizer/ui/claims_details_screen/widgets/time_line.dart';
 import 'package:Cliamizer/ui/claims_details_screen/widgets/time_line_painter.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app_widgets/image_loader.dart';
@@ -309,7 +310,7 @@ class _TechnicianHistoryState extends State<TechnicianHistory>
     return Container(
       padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 5.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppUi.surface(context),
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(

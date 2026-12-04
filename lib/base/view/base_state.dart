@@ -81,7 +81,7 @@ abstract class BaseState<T extends StatefulWidget, P extends BasePresenter> exte
       content: Stack(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12.sp),
+            borderRadius: BorderRadius.circular(8),
             child: Container(
               height: 5.h,
               color: MColors.black.withOpacity(0.8),
@@ -90,7 +90,7 @@ abstract class BaseState<T extends StatefulWidget, P extends BasePresenter> exte
           Container(
             height: 5.h,
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.sp)),
+                borderRadius: BorderRadius.circular(8)),
             child: Center(
               child: Text(
                 message,

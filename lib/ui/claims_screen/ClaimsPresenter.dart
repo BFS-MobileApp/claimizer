@@ -77,24 +77,14 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress(isDismiss: false);
+    // Skeleton in the list instead of a full-screen loader.
+    view.provider.claimsLoading = true;
     await requestFutureData<ClaimsResponse>(Method.get,
         queryParams: params, options: Options(headers: header), endPoint: Api.claimsApiCall, onSuccess: (data) {
-          view.closeProgress();
-      if (data != null) {
-        print('here2');
-        view.closeProgress();
-        view.provider.claimsList.clear();
-        view.provider.claimsList = data.data;
-        print("LENGTH : ${view.provider.claimsList.length}");
-      }
-     getBuildingsApiCall();
-
-    }, onError: (code, msg) {
-      print('here3');
-      view.closeProgress();
-     getBuildingsApiCall();
-    });
+      view.provider.claimsList = data.data;
+    }, onError: (code, msg) {});
+    if (view.mounted) view.provider.claimsLoading = false;
+    getBuildingsApiCall();
   }
 
 
@@ -208,13 +198,13 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress();
+    view.provider.buildingsLoading = true;
+    view.provider.noBuildingsConfirmed = false;
     await requestFutureData<BuildingsResponse>(Method.get,
         options: Options(headers: header), endPoint: Api.buildingsApiCall, onSuccess: (data) {
-      view.closeProgress();
       view.provider.dataLoaded = true;
       if (data != null) {
-        view.closeProgress();
+        view.provider.noBuildingsConfirmed = (data.data ?? []).isEmpty;
         view.provider.buildingsList.clear();
         view.provider.buildingsList = data.data!;
         if(view.provider.buildingsList.length == 1){
@@ -225,11 +215,9 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
         }
       }
     }, onError: (code, msg) {
-
       view.provider.dataLoaded = true;
-      view.closeProgress();
     });
-    view.closeProgress();
+    if (view.mounted) view.provider.buildingsLoading = false;
   }
 
   Future getUnitsApiCall(int buildingId) async {
@@ -267,17 +255,63 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
       header['Authorization'] = "Bearer $token";
     });
     view.provider.clearCategoryList();
-    await requestFutureData<CategoriesResponse>(Method.get,
-        queryParams: {'property_unit_id': unitId, 'per_page': 1000},
+    view.provider.categoryGroups = [];
+
+    // 1) Groups (optional: companies without groups get the flat grid).
+    var groups = <CategoryGroup>[];
+    await requestFutureData<CategoryGroupsResponse>(Method.get,
+        queryParams: {'property_unit_id': unitId},
         options: Options(headers: header),
-        endPoint: Api.categoriesApiCall, onSuccess: (data) {
-      view.provider.dataLoaded = true;
-      if (data != null) {
-        view.provider.categoriesList = data.data!;
+        endPoint: Api.categoryGroupsApiCall,
+        onSuccess: (data) => groups = data.data,
+        onError: (code, msg) {});
+
+    // 2) Categories. Without a group filter the API returns only the default
+    //    group's categories (plus ungrouped ones), so each group is loaded
+    //    with its own category_group_id, in parallel, and tagged with it.
+    Future<List<CategoryDataBean>> load({int? groupId}) async {
+      var result = <CategoryDataBean>[];
+      await requestFutureData<CategoriesResponse>(Method.get,
+          queryParams: {
+            'property_unit_id': unitId,
+            'per_page': 1000,
+            if (groupId != null) 'category_group_id': groupId,
+          },
+          options: Options(headers: header),
+          endPoint: Api.categoriesApiCall,
+          onSuccess: (data) => result = data.data ?? [],
+          onError: (code, msg) {});
+      if (groupId != null) {
+        for (final c in result) {
+          c.categoryGroupId = groupId;
+        }
       }
-    }, onError: (code, msg) {
-      view.provider.dataLoaded = true;
-    });
+      return result;
+    }
+
+    final results = await Future.wait([
+      load(), // default request: keeps categories that have no group
+      for (final g in groups) load(groupId: g.id),
+    ]);
+
+    // Merge, group results first (in group order), no duplicates.
+    final merged = <CategoryDataBean>[];
+    final seen = <int>{};
+    for (final list in [...results.skip(1), results.first]) {
+      for (final c in list) {
+        if (seen.add(c.id)) merged.add(c);
+      }
+    }
+    view.provider.categoryGroups = groups;
+    view.provider.categoriesList = merged;
+
+    // Open the default group (or the first one that has categories).
+    final used = merged.map((c) => c.categoryGroupId).toSet();
+    final visible = groups.where((g) => used.contains(g.id)).toList();
+    final defaultGroup = visible.where((g) => g.isDefault).toList();
+    view.provider.expandedGroupId =
+        defaultGroup.isNotEmpty ? defaultGroup.first.id : (visible.isNotEmpty ? visible.first.id : null);
+    view.provider.dataLoaded = true;
   }
 
   Future getClaimTypeApiCall(int subCategoryId) async {
@@ -327,10 +361,10 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
     await Prefs.getUserToken.then((token) {
       header['Authorization'] = "Bearer $token";
     });
-    view.showProgress(isDismiss: false);
+    // No full-screen progress dialog here: the Confirm button shows its own
+    // loader and stays disabled until this future completes.
     await requestFutureData<ClaimsRequestResponse>(Method.post,
         params: formData, options: Options(headers: header), endPoint: Api.claimsApiCall, onSuccess: (data) {
-      view.closeProgress();
       if (data != null) {
         print('~~~~~~~~~~~~~~${data.id}');
         showDialog(
@@ -348,7 +382,6 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
       }
     }, onError: (code, msg) {
       print(msg+'doddd'+' '+code.toString());
-      view.closeProgress();
       view.showToasts(msg, "error");
     });
   }

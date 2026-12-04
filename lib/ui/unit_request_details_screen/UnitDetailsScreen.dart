@@ -1,35 +1,19 @@
 import 'dart:io';
 
-import 'package:Cliamizer/CommonUtils/image_utils.dart';
+import 'package:Cliamizer/CommonUtils/status_colors.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:Cliamizer/base/view/base_state.dart';
 import 'package:Cliamizer/network/models/UnitRequestResponse.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/build_comment_field.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/build_renew_notes.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/build_unlink_reason_dropdown.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/build_unlink_reason_field.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/build_upload_file_field.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/comments_widget.dart';
-import 'package:Cliamizer/ui/unit_request_details_screen/widgets/item_widget.dart';
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:http_parser/http_parser.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:oktoast/oktoast.dart';
 import 'package:provider/provider.dart';
-import 'package:sizer/sizer.dart';
 
-import '../../app_widgets/app_headline.dart';
 import '../../app_widgets/claimizer_app_bar.dart';
 import '../../generated/l10n.dart';
-import '../../res/colors.dart';
-import '../../res/dimens.dart';
-import '../../res/gaps.dart';
-import '../../res/styles.dart';
 import 'UnitDetailsPresenter.dart';
 import 'UnitDetailsProvider.dart';
-import 'widgets/unit_details_files.dart';
 
 class UnitRequestDetailsScreen extends StatefulWidget {
   static const String TAG = "/UnitRequestDetailsScreen";
@@ -51,860 +35,307 @@ class UnitRequestDetailsScreenState extends BaseState<UnitRequestDetailsScreen, 
   UnitDetailsProvider provider = UnitDetailsProvider();
   final DateFormat _dateFormatEN = DateFormat('yyyy-MM-dd', 'en');
 
+  static const _invalidStatuses = ["rejected", "canceled", "cancelled", "terminated", "مفسوخ", "مرفوض", "ملغي"];
+
   @override
   void initState() {
     super.initState();
     provider = context.read<UnitDetailsProvider>();
-
     mPresenter.getUnitRequestDetailsDataApiCall(widget.unitRequestDataBean!.id!);
   }
-  final invalidStatuses = ["rejected", "canceled", "terminated", "مفسوخ", "مرفوض", "ملغي"];
 
+  Future<DateTime?> _pickDate(DateTime initial) {
+    return showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now().add(const Duration(days: 100000)),
+    );
+  }
+
+  // ── Update ────────────────────────────────────────────────────────────────
+  void _openUpdateSheet() {
+    final requestId = widget.unitRequestDataBean!.id!;
+    showUpdateSheet(
+      context: context,
+      title: S.of(context).update,
+      hint: S.of(context).enterYourUpdateHere,
+      onSubmit: (text, files) async {
+        final formData = FormData();
+        formData.fields
+          ..add(MapEntry('comment', text))
+          ..add(MapEntry('request_id', requestId.toString()));
+        formData.files.addAll(await buildMultipartFiles(files, (i) => 'files[$i]'));
+        await mPresenter.doPostCommentApiCall(formData, requestId);
+      },
+    );
+  }
+
+  // ── Unlink ────────────────────────────────────────────────────────────────
+  void _openUnlinkSheet(UnitDetailsProvider pr) {
+    pr.unlinkReason.clear();
+    pr.unlinkDate = DateTime.now();
+    showAppBottomSheet(
+      context: context,
+      title: '${S.of(context).unlinkUnit} ${pr.instance?.unitName ?? ''}',
+      builder: (ctx) => ChangeNotifierProvider<UnitDetailsProvider>.value(
+        value: pr,
+        child: Consumer<UnitDetailsProvider>(
+          builder: (ctx, p, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _statusDropdown(ctx, p),
+              const SizedBox(height: AppUi.gap),
+              AppPickerBox(
+                text: _dateFormatEN.format(p.unlinkDate),
+                icon: Icons.calendar_month_rounded,
+                onTap: () async {
+                  final picked = await _pickDate(p.unlinkDate);
+                  if (picked != null) p.unlinkDate = picked;
+                },
+              ),
+              const SizedBox(height: AppUi.gap),
+              AppTextBox(
+                controller: p.unlinkReason,
+                hint: S.of(ctx).enterUnlinkReasonHere,
+                multiline: true,
+                height: 110,
+              ),
+              const SizedBox(height: 24),
+              AppButton(
+                label: S.of(ctx).confirm,
+                onPressed: () {
+                  if (p.unlinkReason.text.trim().isEmpty) {
+                    showToast(S.of(ctx).enterMissingData, position: ToastPosition.center);
+                    return null;
+                  }
+                  return mPresenter.unlinkUnitRequestApiCall({
+                    'id': p.instance!.id,
+                    'unlink_status': p.unlinkStatus.isEmpty ? 'finished' : p.unlinkStatus,
+                    'unlink_reason': p.unlinkReason.text.trim(),
+                    'unlink_date': p.unlinkDate.toString(),
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _statusDropdown(BuildContext context, UnitDetailsProvider p) {
+    OutlineInputBorder b(Color c) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(AppUi.fieldRadius), borderSide: BorderSide(color: c));
+    return DropdownButtonFormField<String>(
+      value: p.unlinkStatus.isEmpty ? 'finished' : p.unlinkStatus,
+      isExpanded: true,
+      dropdownColor: AppUi.surface(context),
+      icon: Icon(Icons.arrow_drop_down, color: AppUi.labelText(context)),
+      style: TextStyle(fontSize: 16, color: AppUi.valueText(context)),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: AppUi.fieldFill(context),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: b(AppUi.border(context)),
+        enabledBorder: b(AppUi.border(context)),
+        focusedBorder: b(AppUi.blue),
+      ),
+      onChanged: (v) => p.unlinkStatus = v ?? 'finished',
+      items: [
+        DropdownMenuItem(value: 'finished', child: Text(S.of(context).finished)),
+        DropdownMenuItem(value: 'terminated', child: Text(S.of(context).terminated)),
+        DropdownMenuItem(value: 'canceled', child: Text(S.of(context).canceled)),
+      ],
+    );
+  }
+
+  // ── Renew ─────────────────────────────────────────────────────────────────
+  void _openRenewSheet(UnitDetailsProvider pr) {
+    pr.contractNo.clear();
+    pr.renewNotes.clear();
+    pr.endDate = DateTime.now();
+    var contractFiles = <File>[];
+    var idFiles = <File>[];
+    showAppBottomSheet(
+      context: context,
+      title: S.of(context).renew,
+      builder: (ctx) => ChangeNotifierProvider<UnitDetailsProvider>.value(
+        value: pr,
+        child: StatefulBuilder(
+          builder: (ctx, setSheetState) => Consumer<UnitDetailsProvider>(
+            builder: (ctx, p, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextBox(controller: p.contractNo, hint: S.of(ctx).enterContractNoHere),
+                const SizedBox(height: AppUi.gap),
+                AppPickerBox(
+                  text: _dateFormatEN.format(p.endDate),
+                  icon: Icons.calendar_month_rounded,
+                  onTap: () async {
+                    final picked = await _pickDate(p.endDate);
+                    if (picked != null) p.endDate = picked;
+                  },
+                ),
+                const SizedBox(height: 16),
+                AttachmentPicker(
+                  title: S.of(ctx).contractCopy,
+                  files: contractFiles,
+                  maxFiles: 1,
+                  boxHeight: 96,
+                  onChanged: (f) => setSheetState(() => contractFiles = f),
+                ),
+                const SizedBox(height: 16),
+                AttachmentPicker(
+                  title: S.of(ctx).idImage,
+                  files: idFiles,
+                  maxFiles: 1,
+                  boxHeight: 96,
+                  onChanged: (f) => setSheetState(() => idFiles = f),
+                ),
+                const SizedBox(height: 16),
+                AppTextBox(
+                  controller: p.renewNotes,
+                  hint: S.of(ctx).enterRenewNotesHere,
+                  multiline: true,
+                  height: 100,
+                ),
+                const SizedBox(height: 24),
+                AppButton(
+                  label: S.of(ctx).renew,
+                  onPressed: () async {
+                    if (p.contractNo.text.trim().isEmpty) {
+                      showToast(S.of(ctx).pleaseEnterContractNumber, position: ToastPosition.center);
+                      return;
+                    }
+                    final data = <String, dynamic>{
+                      "contract_no": p.contractNo.text.trim(),
+                      "note": p.renewNotes.text.trim(),
+                      "end_at": p.endDate.toString(),
+                      "id": p.instance!.id,
+                    };
+                    final formData = FormData.fromMap(data);
+                    if (contractFiles.isNotEmpty) {
+                      formData.files.addAll(await buildMultipartFiles(contractFiles, (_) => 'contract_attach'));
+                    }
+                    if (idFiles.isNotEmpty) {
+                      formData.files.addAll(await buildMultipartFiles(idFiles, (_) => 'client_gov_id'));
+                    }
+                    await mPresenter.renewUnitLinkRequestApiCall(formData, widget.unitRequestDataBean!.id!);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── UI ────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return Consumer<UnitDetailsProvider>(builder: (context, pr, child) {
+      final r = pr.instance;
       return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: pr.instance != null
-            ? SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.w),
-                  child: ListView(children: [
-                    ClaimizerAppBar(title: S.of(context)!.unitLinkRequestDetails),
-                    Gaps.vGap12,
-                    Container(
-                      padding: EdgeInsets.symmetric(vertical: 8.w, horizontal: 6.w),
-                      margin: EdgeInsets.symmetric(vertical: 2.w),
-                      decoration: BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor, borderRadius: BorderRadius.circular(8)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppHeadline(title: pr.instance?.refCode ?? S.current!.na),
-                          Gaps.vGap30,
-                          ItemWidget(
-                            title: S.current!.yourBuilding,
-                            value: pr.instance?.buildingName ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.current!.yourUnit,
-                            value: pr.instance!.unitName ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.of(context)!.unitStatus,
-                            value: pr.instance!.status ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.current!.unitType,
-                            value: pr.instance!.unitType ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.current!.contractNo,
-                            value: pr.instance!.contractNumber ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.current!.startDate,
-                            value: pr.instance!.startAt ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.current!.endDate,
-                            value: pr.instance!.endAt ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.current!.company,
-                            value: pr.instance!.company ?? S.current!.na,
-                          ),
-                          ItemWidget(
-                            title: S.of(context)!.userRemarks,
-                            value: pr.instance!.userRemarks ?? S.current!.na,
-                          ),
-                          UnitDetailsFiles(
-                            contractImage: pr.instance!.contractAttach.toString(),
-                            idImage: pr.instance!.clientGovId.toString(),
-                          ),
-                          CommentsWidget(
-                            commentsData: pr.instance!.comments!,
-                            presenter: mPresenter,
-                            claimId: widget.unitRequestDataBean!.refCode!,
-                          ),
-                          pr.instance!.status!.toLowerCase() != "rejected" &&
-                              pr.instance!.status!.toLowerCase() != "canceled" &&
-                              pr.instance!.status!.toLowerCase() != "terminated" &&
-                              pr.instance!.status!.toLowerCase() != "مفسوخ" &&
-                              pr.instance!.status != "مرفوض" &&
-                              pr.instance!.status != "ملغي"
-                              ? ElevatedButton(
-                            onPressed: (){},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: MColors.primary_color
-                            ),
-                                child: InkWell(
-                                  onTap: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  builder: (ctx) => Form(
-                                    key: pr.formKey,
-                                    child: Container(
-                                      padding: EdgeInsets.all(20),
-                                      width: double.maxFinite,
-                                      child: SingleChildScrollView(
-                                        child: Padding(
-                                          padding:EdgeInsets.only(
-                                              bottom: MediaQuery.of(context).viewInsets.bottom),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                S.of(context)!.addComment,
-                                                style: MTextStyles.textMain14,
-                                              ),
-                                              Gaps.vGap16,
-                                              Gaps.vGap8,
-                                              BuildCommentField(),
-                                              Gaps.vGap8,
-                                              Gaps.vGap8,
-                                              BuildUploadFileField(
-                                                provider: provider,
-                                              ),
-                                              Gaps.vGap16,
-                                              ElevatedButton(
-                                                onPressed: () async {
-                                                  if (pr.comment.text.isEmpty) {
-                                                    showToasts(S.of(context)!.enterYourNotesInCommentField, 'warning');
-                                                  } else {
-                                                    final formData = FormData();
-                                                    if (pr.imageFiles != null&&pr.imageFiles.isNotEmpty) {
-                                                      for (var i = 0; i < pr.imageFiles.length; i++) {
-                                                        final file = await pr.imageFiles[i].readAsBytes();
-                                                        formData.files.add(MapEntry(
-                                                          'files[$i]',
-                                                          MultipartFile.fromBytes(file, filename: 'image$i.jpg'),
-                                                        ));
-                                                        formData.fields.add(MapEntry("comment", pr.comment.text));
-                                                        formData.fields.add(MapEntry(
-                                                            "request_id", widget.unitRequestDataBean!.id.toString()));
-                                                      }
-                                                      mPresenter.doPostCommentApiCall(
-                                                          formData, widget.unitRequestDataBean!.id!);
-                                                    } else if (pr.file != null) {
-                                                      FormData formData = new FormData.fromMap({
-                                                        "files[0]": await MultipartFile.fromFile(
-                                                          pr.file.path,
-                                                          contentType: new MediaType('application', 'octet-stream'),
-                                                        ),
-                                                        "comment": pr.comment.text,
-                                                        "request_id": widget.unitRequestDataBean!.id,
-                                                      });
-                                                      mPresenter.doPostCommentApiCall(
-                                                          formData, widget.unitRequestDataBean!.id!);
-                                                    } else {
-                                                      FormData formData = FormData();
-                                                      formData = new FormData.fromMap({
-                                                        "comment": pr.comment.text,
-                                                        "request_id": widget.unitRequestDataBean!.id,
-                                                      });
-                                                      mPresenter.doPostCommentApiCall(
-                                                          formData, widget.unitRequestDataBean!.id!);
-                                                    }
-                                                    setState(() {});
-                                                  }
-                                                },
-                                                child: Text(
-                                                  S.of(context)!.confirm,
-                                                  style:
-                                                  MTextStyles.textWhite14.copyWith(fontWeight: FontWeight.w700),
-                                                ),
-                                                style: ButtonStyle(
-                                                    backgroundColor:
-                                                    MaterialStateProperty.all<Color>(MColors.primary_color),
-                                                    minimumSize: MaterialStateProperty.all<Size>(Size(double.maxFinite,25)),
-                                                    elevation: MaterialStatePropertyAll(0),
-                                                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                                                        RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius.circular(8),
-                                                        )),
-                                                    padding: MaterialStateProperty.all<EdgeInsets>(
-                                                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w))),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ).whenComplete((){
-                                  pr.comment.clear();
-                                  pr.file = File('');
-                                  pr.imageFiles = [];
-                                });
-                                                            },
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SvgPicture.asset(
-                                    ImageUtils.getSVGPath("refresh"),
-                                    color: Colors.white,
-                                  ),
-                                  Gaps.hGap8,
-                                  AutoSizeText(
-                                    S.of(context)!.update,
-                                    style: TextStyle(color: Colors.white,fontSize: Dimens.font_sp14),
-                                  )
-                                ],
-                                  ),
-                                ),
-                              )
-                              : SizedBox.shrink(),
-                          Gaps.vGap12,
-                          Gaps.vGap12,
-                          !invalidStatuses.contains(pr.instance?.status?.toLowerCase())
-                              ? ElevatedButton(
-                            onPressed: (){},
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: MColors.primary_color
-                            ),
-                                child: InkWell(
-                                    onTap: () {
-                                      showModalBottomSheet(
-                                        context: context,
-                                        isScrollControlled: true,
-                                        builder: (context) => Form(
-                                          key: pr.formKey,
-                                          child: Container(
-                                            padding: EdgeInsets.all(20),
-                                            width: double.maxFinite,
-                                            child: SingleChildScrollView(
-                                              child: Padding(
-                                                padding:EdgeInsets.only(
-                                                    bottom: MediaQuery.of(context).viewInsets.bottom),
-                                                child: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    Text(
-                                                      S.of(context)!.unlinkUnit + " " + pr.instance!.unitName.toString(),
-                                                      style: MTextStyles.textMain14,
-                                                    ),
-                                                    Gaps.vGap16,
-                                                    Gaps.vGap8,
-                                                    Container(
-                                                        height: MediaQuery.of(context).size.height * .07,
-                                                        child: BuildUnlinkStatusDropDown()),
-                                                    Gaps.vGap8,
-                                                    Gaps.vGap8,
-                                                    Consumer<UnitDetailsProvider>(
-                                                      builder: (ctx,pr,w) {
-                                                        return Container(
-                                                          height: MediaQuery.of(context).size.height * .07,
-                                                          child: GestureDetector(
-                                                            onTap: () async {
-                                                              final DateTime? picked = await showDatePicker(
-                                                                  context: context,
-                                                                  initialDate: pr.unlinkDate ?? DateTime.now(),
-                                                                  firstDate: DateTime(1900),
-                                                                  lastDate: DateTime.now().add(Duration(days: 100000)));
-                                                              if (picked != null) {
-                                                                pr.unlinkDate = picked;
-                                                              }
-                                                            },
-                                                            child: Container(
-                                                              decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(8),
-                                                                  color:MColors.primary_color.withOpacity(.1)
-                                                              ),
-                                                              padding: EdgeInsets.all(12.0),
-                                                              child: Row(
-                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                children: [
-                                                                  Text(
-                                                                    pr.unlinkDate != null
-                                                                        ? _dateFormatEN.format(pr.unlinkDate)
-                                                                        : S.of(context)!.unlinkDate,
-                                                                    style: MTextStyles.textDark14,
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }
-                                                    ),
-                                                    Gaps.vGap8,
-                                                    Gaps.vGap8,
-                                                    BuildUnlinkReasonField(
-                                                      provider: provider,
-                                                    ),
-                                                    Gaps.vGap16,
-                                                    ElevatedButton(
-                                                      onPressed: () async {
-                                                        print('~~~~~~~~~${pr.unlinkReason.text.isEmpty}');
-                                                        if (pr.unlinkReason.text.isEmpty || pr.unlinkDate == null) {
-                                                          print('error');
-                                                          // showToast(S.of(context).enterMissingData);
-                                                          showToasts(S.of(context)!.enterMissingData, 'warning');
-                                                        } else {
-                                                          Map<String, dynamic> params = Map();
-                                                          params['id'] = pr.instance!.id;
-                                                          params['unlink_status'] = pr.unlinkStatus;
-                                                          params['unlink_reason'] = pr.unlinkReason.text;
-                                                          params['unlink_date'] = pr.unlinkDate.toString();
-                                                          mPresenter.unlinkUnitRequestApiCall(params);
-                                                        }
-                                                      },
-                                                      child: Text(
-                                                        S.of(context)!.confirm,
-                                                        style:
-                                                        MTextStyles.textWhite14.copyWith(fontWeight: FontWeight.w700),
-                                                      ),
-                                                      style: ButtonStyle(
-                                                          backgroundColor:
-                                                          MaterialStateProperty.all<Color>(MColors.primary_color),
-                                                          minimumSize: MaterialStateProperty.all<Size>(Size(double.maxFinite,25)),
-                                                          elevation: MaterialStatePropertyAll(0),
-                                                          shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                                                              RoundedRectangleBorder(
-                                                                borderRadius: BorderRadius.circular(8),
-                                                              )),
-                                                          padding: MaterialStateProperty.all<EdgeInsets>(
-                                                              EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w))),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ).whenComplete((){
-                                        pr.unlinkReason.clear();
-                                        pr.unlinkDate = DateTime.now();
-                                      });
-                                    },
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                            decoration: BoxDecoration(
-                                                color: MColors.primary_color.withOpacity(0.08), shape: BoxShape.circle),
-                                            padding: EdgeInsets.all(4),
-                                            child: Icon(Icons.link_off, color: Colors.white)),
-                                        Gaps.hGap8,
-                                        AutoSizeText(
-                                          S.of(context)!.unlinkUnit,
-                                          style: TextStyle(color: Colors.white,fontSize: Dimens.font_sp14),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                              )
-                              : SizedBox.shrink(),
-                          Gaps.vGap12,
-                          Gaps.vGap12,
-                          pr.instance!.status!.toLowerCase() != "rejected" &&
-                              pr.instance!.status!.toLowerCase() != "canceled" &&
-                              pr.instance!.status!.toLowerCase() != "terminated" &&
-                              pr.instance!.status!.toLowerCase() != "مفسوخ" &&
-                              pr.instance!.status != "مرفوض" &&
-                              pr.instance!.status != "ملغي"
-                              ? ElevatedButton(
-                            onPressed: (){},
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: MColors.primary_color
-                            ),
-                                child: InkWell(
-                                  onTap: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  builder: (context) => Form(
-                                    key: pr.formKeyRenew,
-                                    child: Container(
-                                      padding: EdgeInsets.all(20),
-                                      width: double.maxFinite,
-                                      child: SingleChildScrollView(
-                                        child: Padding(
-                                          padding:EdgeInsets.only(
-                                              bottom: MediaQuery.of(context).viewInsets.bottom),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                S.of(context)!.renew,
-                                                style: MTextStyles.textMain14,
-                                              ),
-                                              Gaps.vGap16,
-                                              Gaps.vGap8,
-                                              Container(
-                                                height: MediaQuery.of(context).size.height * .07,
-                                                child: TextFormField(
-                                                  controller: pr.contractNo,
-                                                  style: MTextStyles.textDark14,
-                                                  decoration: InputDecoration(
-                                                      hintText: S.of(context)!.contractNo,
-                                                      hintStyle: MTextStyles.textMain14.copyWith(
-                                                          color: MColors.light_text_color, fontWeight: FontWeight.w500),
-                                                      filled: true,
-                                                      fillColor: MColors.primary_color.withOpacity(.1),
-                                                      border: OutlineInputBorder(
-                                                        borderRadius: BorderRadius.circular(8),
-                                                        borderSide: BorderSide.none,
-                                                      ),
-                                                      labelStyle: MTextStyles.textDark14),
-                                                ),
-                                              ),
-                                              Gaps.vGap8,
-                                              Gaps.vGap8,
-                                          Consumer<UnitDetailsProvider>(
-                                                builder: (ctx,pr,w) {
-                                                  return GestureDetector(
-                                                    onTap: () async {
-                                                      final DateTime? picked = await showDatePicker(
-                                                          context: context,
-                                                          initialDate: pr.endDate ?? DateTime.now(),
-                                                          firstDate: DateTime(1900),
-                                                          lastDate: DateTime.now().add(Duration(days: 100000)));
-                                                      if (picked != null) {
-                                                        pr.endDate = picked;
-                                                      }
-                                                    },
-                                                    child: Container(
-                                                      height: MediaQuery.of(context).size.height * .07,
-                                                      decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(8),
-                                                        color: MColors.primary_color.withOpacity(.1)
-                                                      ),
-                                                      padding: EdgeInsets.all(12.0),
-                                                      child: Row(
-                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                            pr.endDate != null
-                                                                ? _dateFormatEN.format(pr.endDate)
-                                                                : S.of(context)!.endDate,
-                                                            style: MTextStyles.textDark14,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                }
-                                              ),
-                                              Gaps.vGap8,
-                                              Gaps.vGap8,
-                                              Consumer<UnitDetailsProvider>(
-                                                builder: (ctx,pr,w) {
-                                                  return GestureDetector(
-                                                      onTap: () async {
-                                                        showDialog(
-                                                          context: context,
-                                                          builder: (ctx) {
-                                                            return AlertDialog(
-                                                              insetPadding: EdgeInsets.all(14),
-                                                              contentPadding: EdgeInsets.symmetric(horizontal: 20,vertical: 30),
-                                                              clipBehavior: Clip.antiAliasWithSaveLayer,
-                                                              content: Column(
-                                                                mainAxisSize: MainAxisSize.min,
-                                                                children: [
-                                                                  Text(S.of(context)!.uploadImageFrom,
-                                                                      style: MTextStyles.textMain14.copyWith(color: MColors.primary_text_color)),
-                                                                  SizedBox(height: 30),
-                                                                  Row(
-                                                                    children: [
-                                                                      GestureDetector(
-                                                                        onTap: getContractFromCamera,
-                                                                        child: Container(
-                                                                          width: 40.w,
-                                                                          padding: EdgeInsets.all(14),
-                                                                          decoration: BoxDecoration(
-                                                                              color: MColors.primary_color.withOpacity(.1),
-                                                                              borderRadius: BorderRadius.circular(8)
-                                                                          ),
-                                                                          child: Column(
-                                                                            mainAxisSize: MainAxisSize.min,
-                                                                            children: [
-                                                                              Icon(Icons.camera_alt, color: MColors.primary_color),
-                                                                              Gaps.vGap6,
-                                                                              FittedBox(
-                                                                                child: Text(S.of(context)!.takePhoto,
-                                                                                    style: MTextStyles.textMain12.copyWith(color: MColors.primary_color)),
-                                                                              ),
-                                                                            ],
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                      SizedBox(width: 10),
-                                                                      GestureDetector(
-                                                                        onTap: pickContractFromGallery,
-                                                                        child: Container(
-                                                                          width: 40.w,
-                                                                          padding: EdgeInsets.all(14),
-                                                                          decoration: BoxDecoration(
-                                                                              color: MColors.primary_color.withOpacity(.1),
-                                                                              borderRadius: BorderRadius.circular(8)
-                                                                          ),
-                                                                          child: Column(
-                                                                            mainAxisSize: MainAxisSize.min,
-                                                                            children: [
-                                                                              Icon(Icons.photo_library, color: MColors.primary_color),
-                                                                              Gaps.vGap6,
-                                                                              FittedBox(
-                                                                                child: Text(S.of(context)!.fromGallery,
-                                                                                    style: MTextStyles.textMain12.copyWith(color: MColors.primary_color)),
-                                                                              ),
-                                                                            ],
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            );
-                                                          },
-                                                        );
-                                                      },
-                                                      child: Container(
-                                                        height: MediaQuery.of(context).size.height * .07,
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(8),
-                                                            color: MColors.primary_color.withOpacity(.1)
-                                                        ),
-                                                        padding: EdgeInsets.symmetric(horizontal: 16,vertical: 6),
-                                                        child: Row(
-                                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                                          mainAxisAlignment: MainAxisAlignment.center,
-                                                          children: [
-                                                            pr.identityImg != null && pr.identityImg.path.isNotEmpty && File(pr.identityImg.path).existsSync()
-                                                                ? ClipRRect(
-                                                                borderRadius: BorderRadius.circular(12),
-                                                                child: Image.file(
-                                                                  pr.contractImg,
-                                                                  width: 10.w,
-                                                                  height: 10.w,
-                                                                  fit: BoxFit.cover,
-                                                                ))
-                                                                : Row(
-                                                              children: [
-                                                                SvgPicture.asset(ImageUtils.getSVGPath("file_upload"),
-                                                                    color: MColors.light_text_color),
-                                                                Gaps.hGap10,
-                                                                Text(
-                                                                  S.of(context)!.uploadContractImage,
-                                                                  style: MTextStyles.textMain14
-                                                                      .copyWith(color: MColors.light_text_color),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                            Spacer(),
-                                                            Visibility(
-                                                              visible: true,
-                                                              child: InkWell(
-                                                                onTap: () async {
-                                                                  pr.contractImg = File('');
-                                                                  setState(() {});
-                                                                },
-                                                                child: Icon(Icons.close),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ));
-                                                }
-                                              ),
-                                              Gaps.vGap8,
-                                              Gaps.vGap8,
-                                              Consumer<UnitDetailsProvider>(
-                                                  builder: (ctx,pr,w) {
-                                                    return GestureDetector(
-                                                        onTap: () async {
-                                                          showDialog(
-                                                            context: context,
-                                                            builder: (ctx) {
-                                                              return AlertDialog(
-                                                                insetPadding: EdgeInsets.all(14),
-                                                                contentPadding: EdgeInsets.symmetric(horizontal: 20,vertical: 30),
-                                                                clipBehavior: Clip.antiAliasWithSaveLayer,
-                                                                content: Column(
-                                                                  mainAxisSize: MainAxisSize.min,
-                                                                  children: [
-                                                                    Text(S.of(context)!.uploadImageFrom,
-                                                                        style: MTextStyles.textMain14.copyWith(color: MColors.primary_text_color)),
-                                                                    SizedBox(height: 30),
-                                                                    Row(
-                                                                      children: [
-                                                                        GestureDetector(
-                                                                          onTap: getIdentityFromCamera,
-                                                                          child: Container(
-                                                                            width: 40.w,
-                                                                            padding: EdgeInsets.all(14),
-                                                                            decoration: BoxDecoration(
-                                                                                color: MColors.primary_color.withOpacity(.1),
-                                                                                borderRadius: BorderRadius.circular(8)
-                                                                            ),
-                                                                            child: Column(
-                                                                              mainAxisSize: MainAxisSize.min,
-                                                                              children: [
-                                                                                Icon(Icons.camera_alt, color: MColors.primary_color),
-                                                                                Gaps.vGap6,
-                                                                                FittedBox(
-                                                                                  child: Text(S.of(context)!.takePhoto,
-                                                                                      style: MTextStyles.textMain12.copyWith(color: MColors.primary_color)),
-                                                                                ),
-                                                                              ],
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                        SizedBox(width: 10),
-                                                                        GestureDetector(
-                                                                          onTap: pickIdentityFromGallery,
-                                                                          child: Container(
-                                                                            width: 40.w,
-                                                                            padding: EdgeInsets.all(14),
-                                                                            decoration: BoxDecoration(
-                                                                                color: MColors.primary_color.withOpacity(.1),
-                                                                                borderRadius: BorderRadius.circular(8)
-                                                                            ),
-                                                                            child: Column(
-                                                                              mainAxisSize: MainAxisSize.min,
-                                                                              children: [
-                                                                                Icon(Icons.photo_library, color: MColors.primary_color),
-                                                                                Gaps.vGap6,
-                                                                                FittedBox(
-                                                                                  child: Text(S.of(context)!.fromGallery,
-                                                                                      style: MTextStyles.textMain12.copyWith(color: MColors.primary_color)),
-                                                                                ),
-                                                                              ],
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              );
-                                                            },
-                                                          );
-                                                        },
-                                                        child: Container(
-                                                          height: MediaQuery.of(context).size.height * .07,
-                                                          decoration: BoxDecoration(
-                                                              borderRadius: BorderRadius.circular(8),
-                                                              color: MColors.primary_color.withOpacity(.1)
-                                                          ),
-                                                          padding: EdgeInsets.symmetric(horizontal: 16,vertical: 6),
-                                                          child: Row(
-                                                            crossAxisAlignment: CrossAxisAlignment.center,
-                                                            mainAxisAlignment: MainAxisAlignment.center,
-                                                            children: [
-                                                              pr.identityImg != null && pr.identityImg.path.isNotEmpty
-                                                                  ? ClipRRect(
-                                                                  borderRadius: BorderRadius.circular(12),
-                                                                  child: Image.file(
-                                                                    pr.identityImg,
-                                                                    width: 10.w,
-                                                                    height: 10.w,
-                                                                    fit: BoxFit.cover,
-                                                                  ))
-                                                                  : Row(
-                                                                children: [
-                                                                  SvgPicture.asset(ImageUtils.getSVGPath("file_upload"),
-                                                                      color: MColors.light_text_color),
-                                                                  Gaps.hGap10,
-                                                                  Text(
-                                                                    S.of(context)!.uploadIdentityImage,
-                                                                    style: MTextStyles.textMain14
-                                                                        .copyWith(color: MColors.light_text_color),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              Spacer(),
-                                                              Visibility(
-                                                                visible: pr.identityImg != null,
-                                                                child: InkWell(
-                                                                  onTap: () async {
-                                                                    pr.identityImg = File('');
-                                                                    setState(() {});
-                                                                  },
-                                                                  child: Icon(Icons.close),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ));
-                                                  }
-                                              ),
-                                              Gaps.vGap8,
-                                              Gaps.vGap8,
-                                              BuildRenewNotesField(
-                                                provider: provider,
-                                              ),
-                                              Gaps.vGap16,
-                                              ElevatedButton(
-                                                onPressed: () async {
-                                                  if (pr.formKeyRenew.currentState!.validate()) {
-                                                    if ((pr.contractNo == null || pr.contractNo.text.isEmpty) && pr.endDate == null) {
-                                                      showToasts(S.of(context)!.enterMissingData, 'warning');
-                                                    } else if (pr.contractNo == null || pr.contractNo.text.isEmpty) {
-                                                      showToasts(S.of(context)!.pleaseEnterContractNumber, 'warning');
-                                                    } else if (pr.endDate == null) {
-                                                      showToasts(S.of(context)!.pleaseEnterContractEndDate, 'warning');
-                                                    } else {
-                                                      // Only add files if paths are not empty
-                                                      Map<String, dynamic> data = {
-                                                        "contract_no": pr.contractNo.text,
-                                                        "note": pr.renewNotes.text,
-                                                        "end_at": pr.endDate.toString(),
-                                                        "id": pr.instance!.id,
-                                                      };
-
-                                                      if (pr.contractImg.path.isNotEmpty) {
-                                                        data["contract_attach"] = await MultipartFile.fromFile(
-                                                          pr.contractImg.path,
-                                                          filename: pr.contractImg.path.split('/').last,
-                                                          contentType: MediaType('application', 'octet-stream'),
-                                                        );
-                                                      }
-
-                                                      if (pr.identityImg.path.isNotEmpty) {
-                                                        data["client_gov_id"] = await MultipartFile.fromFile(
-                                                          pr.identityImg.path,
-                                                          filename: pr.identityImg.path.split('/').last,
-                                                          contentType: MediaType('application', 'octet-stream'),
-                                                        );
-                                                      }
-
-                                                      FormData formData = FormData.fromMap(data);
-                                                      mPresenter.renewUnitLinkRequestApiCall(
-                                                        formData,
-                                                        widget.unitRequestDataBean!.id!,
-                                                      );
-                                                    }
-                                                  }
-                                                },
-
-                                                child: Text(
-                                                  S.of(context)!.renew,
-                                                  style:
-                                                  MTextStyles.textWhite14.copyWith(fontWeight: FontWeight.w700),
-                                                ),
-                                                style: ButtonStyle(
-                                                    backgroundColor:
-                                                    MaterialStateProperty.all<Color>(MColors.primary_color),
-                                                    minimumSize: MaterialStateProperty.all<Size>(Size(double.maxFinite,25)),
-                                                    elevation: MaterialStatePropertyAll(0),
-                                                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                                                        RoundedRectangleBorder(
-                                                          borderRadius: BorderRadius.circular(8),
-                                                        )),
-                                                    padding: MaterialStateProperty.all<EdgeInsets>(
-                                                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w))),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ).whenComplete((){
-                                  pr.contractNo.clear();
-                                  pr.renewNotes.clear();
-                                  pr.endDate = DateTime.now();
-                                  pr.contractImg = File('');
-                                  pr.identityImg = File('');
-                                });
-                                                            },
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                      decoration: BoxDecoration(
-                                          color: MColors.primary_color.withOpacity(0.08), shape: BoxShape.circle),
-                                      padding: EdgeInsets.all(4),
-                                      child: Icon(Icons.update, color: Colors.white)),
-                                  Gaps.hGap8,
-                                  AutoSizeText(
-                                    S.of(context)!.renew,
-                                    style: TextStyle(color: Colors.white,fontSize: Dimens.font_sp14),
-                                  )
-                                ],
-                                  ),
-                                ),
-                              )
-                              : SizedBox.shrink(),
-                        ],
-                      ),
-                    ),
-                  ]),
-                ),
-              )
-            : Center(child: SizedBox.shrink()),
+        backgroundColor: AppUi.page(context),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppUi.pagePadding, 8, AppUi.pagePadding, 8),
+                child: ClaimizerAppBar(title: S.of(context).unitLinkRequestDetails),
+              ),
+              Expanded(child: r == null ? const SizedBox.shrink() : _buildBody(context, pr)),
+            ],
+          ),
+        ),
       );
     });
   }
 
-  final picker = ImagePicker();
+  Widget _buildBody(BuildContext context, UnitDetailsProvider pr) {
+    final r = pr.instance!;
+    final status = r.status ?? '';
+    final isActive = !_invalidStatuses.contains(status.toLowerCase());
+    final remarks = r.userRemarks?.toString();
+    final updates = (r.comments ?? const [])
+        .map((c) => UpdateEntry(html: c.content ?? '', createdAt: c.createdAt ?? '', files: c.files ?? const []))
+        .toList();
 
-  Future<void> pickContractFromGallery() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        provider.contractImg = File(pickedFile.path);
-      });
-    }
-    Navigator.pop(context);
-  }
+    final buttons = <Widget>[
+      if (isActive)
+        AppButton(
+          label: S.of(context).update,
+          icon: Icons.refresh_rounded,
+          color: AppUi.blue,
+          showLoader: false,
+          onPressed: _openUpdateSheet,
+        ),
+      if (isActive)
+        AppButton(
+          label: S.of(context).unlinkUnit,
+          icon: Icons.link_off_rounded,
+          color: AppUi.red,
+          showLoader: false,
+          onPressed: () => _openUnlinkSheet(pr),
+        ),
+      if (isActive)
+        AppButton(
+          label: S.of(context).renew,
+          icon: Icons.history_rounded,
+          color: AppUi.green,
+          showLoader: false,
+          onPressed: () => _openRenewSheet(pr),
+        ),
+    ];
 
-  Future getContractFromCamera() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.camera);
-
-    setState(() {
-      if (pickedFile != null) {
-        provider.contractImg = File(pickedFile.path);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            backgroundColor: MColors.error_color,
-            margin: EdgeInsets.all(8),
-            behavior: SnackBarBehavior.floating,
-            content: Text(S.of(context)!.noImageSelected)));
-        Navigator.pop(context);
-        Navigator.pop(context);
-      }
-    });
-    Navigator.pop(context);
-  }
-
-  Future<void> pickIdentityFromGallery() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        provider.identityImg = File(pickedFile.path);
-      });
-    }
-    Navigator.pop(context);
-  }
-
-  Future getIdentityFromCamera() async {
-    final pickedFile = await picker.pickImage(source: ImageSource.camera);
-
-    setState(() {
-      if (pickedFile != null) {
-        provider.identityImg = File(pickedFile.path);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            backgroundColor: MColors.error_color,
-            margin: EdgeInsets.all(8),
-            behavior: SnackBarBehavior.floating,
-            content: Text(S.of(context)!.noImageSelected)));
-        Navigator.pop(context);
-        Navigator.pop(context);
-      }
-    });
-    Navigator.pop(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppUi.pagePadding, 4, AppUi.pagePadding, AppUi.pagePadding),
+      children: [
+        InfoCard(
+          child: Column(
+            children: [
+              CardHeader(
+                title: '${S.of(context).unitRequestCode} ${AppUi.ltr(r.refCode)}',
+                trailing: StatusChip(label: status, color: StatusColors.of(context, status)),
+              ),
+              InfoRow(label: S.of(context).yourUnit, value: r.unitName),
+              InfoRow(label: S.of(context).yourBuilding, value: r.buildingName),
+              InfoRow(label: S.of(context).unitType, value: r.unitType),
+              InfoRow(label: S.of(context).company, value: r.company),
+              InfoRow(label: S.of(context).contractNo, value: r.contractNumber),
+              InfoRow(label: S.of(context).startDate, value: r.startAt),
+              InfoRow(label: S.of(context).endDate, value: r.endAt),
+            ],
+          ),
+        ),
+        SectionTitle(S.of(context).userRemarks),
+        const SizedBox(height: 8),
+        InfoCard(
+          child: Text(
+            remarks == null || remarks.trim().isEmpty || remarks == 'null' ? S.of(context).na : remarks,
+            style: TextStyle(fontSize: 14, height: 1.4, color: AppUi.valueText(context)),
+          ),
+        ),
+        SectionTitle(S.of(context).imagesAndDocuments),
+        const SizedBox(height: 8),
+        InfoCard(
+          child: RemoteFilesStrip(urls: [r.contractAttach ?? '', r.clientGovId ?? '']),
+        ),
+        UpdatesSection(entries: updates),
+        const SizedBox(height: 4),
+        for (var i = 0; i < buttons.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppUi.gap),
+          buttons[i],
+        ],
+      ],
+    );
   }
 
   @override
-  UnitDetailsPresenter createPresenter() {
-    return UnitDetailsPresenter();
-  }
+  UnitDetailsPresenter createPresenter() => UnitDetailsPresenter();
 
   @override
   bool get wantKeepAlive => true;

@@ -1,5 +1,8 @@
 import 'package:Cliamizer/ui/claims_screen/ClaimsProvider.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
@@ -27,8 +30,8 @@ class SubcategoryGrid extends StatelessWidget {
                         shrinkWrap: true,
                         physics: NeverScrollableScrollPhysics(),
                         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 40.w,
-                          childAspectRatio: 1.0,
+                          maxCrossAxisExtent: 34.w,
+                          childAspectRatio: 1.1,
                           crossAxisSpacing: 8.0,
                           mainAxisSpacing: 8.0,
                         ),
@@ -45,26 +48,22 @@ class SubcategoryGrid extends StatelessWidget {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                   color:
-                                      pr.selectedClaimSubCategoryIndex == index ? MColors.primary_color : Colors.white,
+                                      pr.selectedClaimSubCategoryIndex == index ? MColors.primary_color : AppUi.surface(context),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: MColors.dividerColor.withOpacity(.6), width: 2)),
+                                  border: Border.all(color: AppUi.border(context), width: 1.2)),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (pr.subCategoryList[index]?.icon != null)
                                     SvgPicture.network(
                                       pr.subCategoryList[index]?.icon ?? '',
-                                      width: 60,
+                                      width: 30,
                                     ),
-                                  SizedBox(
-                                    height: 8,
-                                  ),
-                                  Text(
-                                    pr.subCategoryList[index].name,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      color: pr.selectedClaimSubCategoryIndex == index ? Colors.white : Colors.black,
+                                  const SizedBox(height: 6),
+                                  Flexible(
+                                    child: TileLabel(group: _tileGroup, maxLines: 3,
+                                      pr.subCategoryList[index].name,
+                                      color: pr.selectedClaimSubCategoryIndex == index ? Colors.white : AppUi.valueText(context),
                                     ),
                                   ),
                                 ],
@@ -78,3 +77,6 @@ class SubcategoryGrid extends StatelessWidget {
             ));
   }
 }
+
+/// Shared text size for every tile of this grid.
+final AutoSizeGroup _tileGroup = AutoSizeGroup();

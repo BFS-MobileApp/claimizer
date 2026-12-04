@@ -23,6 +23,9 @@ class ProfileDataBean {
   String avatar;
   Profile? profile;
 
+  /// Logo of the maintenance company (client) shown on the splash screen.
+  String? clientLogo;
+
   ProfileDataBean(
       {required this.id,
         required this.refCode,
@@ -37,7 +40,22 @@ class ProfileDataBean {
         name = json['name']??'',
         email = json['email'],
         avatar = json['avatar'],
-        profile = json['profile'] != null ? Profile.fromJson(json['profile']) : null;
+        profile = json['profile'] != null ? Profile.fromJson(json['profile']) : null,
+        clientLogo = _readClientLogo(json);
+
+  /// Client logo from GET /profile: `data.company_logo_name.company_logo`.
+  /// The backend's placeholder (`.../img/default-logo.png`) means the company
+  /// has no logo, so it is treated as "no logo" and the splash keeps only the
+  /// app logo in the center.
+  static String? _readClientLogo(Map<String, dynamic> json) {
+    final company = json['company_logo_name'];
+    if (company is! Map) return null;
+    final logo = company['company_logo'];
+    if (logo is! String || logo.trim().isEmpty) return null;
+    final url = logo.trim();
+    if (url.toLowerCase().split('?').first.endsWith('/default-logo.png')) return null;
+    return url;
+  }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();

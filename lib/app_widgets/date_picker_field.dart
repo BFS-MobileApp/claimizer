@@ -29,7 +29,7 @@ class DatePickerField extends StatelessWidget {
           hintText: hintText,
           suffixIcon: GestureDetector(
             onTap: ()=>showDialog(context),
-              child: Icon(Icons.date_range_rounded,color: MColors.primary_color,size: 16.sp,)),
+              child: Icon(Icons.date_range_rounded,color: MColors.primary_color,size: 14.5,)),
           hintStyle: TextStyle(color: MColors.primary_text_color),
           contentPadding: EdgeInsets.symmetric(horizontal: 4.w),
           border: OutlineInputBorder(

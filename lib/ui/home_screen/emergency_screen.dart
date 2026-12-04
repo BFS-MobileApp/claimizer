@@ -55,7 +55,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
           child: Center(
             child: AutoSizeText(
               S.of(context)!.emergencyContacts,
-              style: GoogleFonts.montserrat(fontWeight: FontWeight.w500 , fontSize: 16.sp , color: MColors.black),
+              style: GoogleFonts.montserrat(fontWeight: FontWeight.w500 , fontSize: 14.5 , color: MColors.black),
             ),
           ),
         )
@@ -96,7 +96,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(contact.title , style: TextStyle(fontWeight: FontWeight.bold , fontSize: 15.sp , color: Colors.black),),
+                    Text(contact.title , style: TextStyle(fontWeight: FontWeight.bold , fontSize: 12.5 , color: Colors.black),),
                     SizedBox(height: 1.h,),
                     Container(
                       margin: EdgeInsets.symmetric(horizontal: 2.w),
@@ -108,7 +108,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
                             height: 4.h,
                           ),
                           SizedBox(width: 2.w,),
-                          Text(contact.number , style: TextStyle(fontWeight: FontWeight.w600 , fontSize: 15.sp , color: Colors.black),),
+                          Text(contact.number , style: TextStyle(fontWeight: FontWeight.w600 , fontSize: 12.5 , color: Colors.black),),
                         ],
                       ),
                     )

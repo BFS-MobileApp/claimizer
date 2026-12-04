@@ -13,6 +13,14 @@ class NotificationProvider<T> extends BaseProvider<T> {
 
   List<NotificationDataBean> _notificationList = [];
 
+  /// True while notifications load (skeleton instead of an empty screen).
+  bool _loading = true;
+  bool get loading => _loading;
+  set loading(bool v) {
+    _loading = v;
+    notifyListeners();
+  }
+
   List<NotificationDataBean> get notificationList => _notificationList;
 
   set notificationList(List<NotificationDataBean> value) {

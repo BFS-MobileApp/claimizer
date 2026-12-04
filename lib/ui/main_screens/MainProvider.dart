@@ -25,6 +25,11 @@ class MainProvider<T> extends BaseProvider<T> {
 
   TabController get tabController => _tabController!;
 
+  /// Used from initState: stores the controller without notifying listeners
+  /// (notifying while the tree is building throws "setState() called during
+  /// build").
+  void attachTabController(TabController value) => _tabController = value;
+
   set tabController(TabController value) {
     _tabController = value;
     notifyListeners();

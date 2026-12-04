@@ -141,7 +141,7 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
                                 alignment: Alignment.center,
                                 child: Text(
                                   provider.errorMessage,
-                                  style: TextStyle(fontSize: 10.sp, color: MColors.dart_red),
+                                  style: TextStyle(fontSize: 9, color: MColors.dart_red),
                                 ),
                               ),
                             ),
@@ -528,7 +528,7 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 50.sp,
+              width: 139.5,
               decoration: BoxDecoration(
                 border: Border(
                     bottom: BorderSide(
@@ -551,7 +551,7 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
               width: 2.w,
             ),
             Container(
-              width: 50.sp,
+              width: 139.5,
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: MColors.gray, width: 2)),
               ),
@@ -611,7 +611,20 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
     }
   }
 
+  // Prevents sending the register request twice on fast double taps.
+  bool _isSubmitting = false;
+
   Future<void> _doServerLogin() async {
+    if (_isSubmitting) return;
+    _isSubmitting = true;
+    try {
+      await _register();
+    } finally {
+      _isSubmitting = false;
+    }
+  }
+
+  Future<void> _register() async {
     Map<String, dynamic> bodyParams = new Map();
     bodyParams["name"] = nameController.text;
     bodyParams["email"] = emailController.text;

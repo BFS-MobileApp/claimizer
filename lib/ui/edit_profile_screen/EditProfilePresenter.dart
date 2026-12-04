@@ -138,7 +138,7 @@ class EditProfilePresenter extends BasePresenter<EditProfileScreenState> {
     WillPopScope(
       onWillPop: () async => false,
       child: SpinKitPulse(
-        size: 50.sp,
+        size: 139.5,
         itemBuilder: (BuildContext context, int index) {
           return DecoratedBox(
             decoration: BoxDecoration(
