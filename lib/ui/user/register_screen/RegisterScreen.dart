@@ -6,6 +6,7 @@ import 'package:Cliamizer/res/gaps.dart';
 import 'package:Cliamizer/ui/user/login_screen/LoginScreen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -417,9 +418,8 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
               if (passwordController.text.isEmpty) {
                 return S.of(context)!.passwordisrequired;
               }
-              if (passwordController.text.length < 8) {
-                return S.of(context)!.passwordistooshort;
-              }
+              final rule = PasswordRules.validator(passwordController.text);
+              if (rule != null) return rule;
               if (passwordController.text.length > 20) {
                 return S.of(context)!.passwordIsTooLong;
               }
@@ -435,6 +435,7 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
               _submitForm(),
             },
           ),
+          PasswordChecklist(controller: passwordController),
         ],
       ),
     );
@@ -494,14 +495,11 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
               if (confirmPasswordController.text.isEmpty) {
                 return S.of(context)!.passwordisrequired;
               }
-              if (confirmPasswordController.text.length < 8) {
-                return S.of(context)!.passwordistooshort;
-              }
               if (confirmPasswordController.text.length > 20) {
                 return S.of(context)!.passwordIsTooLong;
               }
               if (confirmPasswordController.text != passwordController.text) {
-                return "Password doesn't match";
+                return S.of(context).passwordsDoNotMatch;
               }
               return null;
             },
@@ -515,6 +513,7 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
               _submitForm(),
             },
           ),
+          PasswordMatchLine(password: passwordController, confirm: confirmPasswordController),
         ],
       ),
     );

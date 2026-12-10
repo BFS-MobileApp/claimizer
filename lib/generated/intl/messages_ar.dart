@@ -20,7 +20,9 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ar';
 
-  static String m0(email) =>
+  static String m0(email) => "ادخل كود التحقق المرسل إلى ${email}";
+
+  static String m1(email) =>
       "تم إرسال رسالة تحقق إلى ${email}. بعد إتمام التحقق يمكنك استخدام هذا البريد الإلكتروني.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -75,7 +77,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "بي فالكون سوليوشنز",
     ),
     "buildingName": MessageLookupByLibrary.simpleMessage("المبني"),
-    "cancel": MessageLookupByLibrary.simpleMessage("الغاء"),
+    "cancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
     "cancelClaim": MessageLookupByLibrary.simpleMessage("الغاء الطلب "),
     "cancelClaimWarning": MessageLookupByLibrary.simpleMessage(
       "هل أنت متأكد من إلغاء هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.",
@@ -95,19 +97,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseOptionToFindUnit": MessageLookupByLibrary.simpleMessage(
       "حدد اختيار لربط الوحدة",
     ),
-    "claimCategory": MessageLookupByLibrary.simpleMessage("فئة الطلب الرئيسية"),
+    "claimCategory": MessageLookupByLibrary.simpleMessage("الفئة الرئيسية"),
     "claimClosed": MessageLookupByLibrary.simpleMessage("تم غلق طلب الصيانة"),
     "claimDeleted": MessageLookupByLibrary.simpleMessage("تم حذف طلب الصيانة"),
     "claimDetails": MessageLookupByLibrary.simpleMessage("تفاصيل طلب الصيانة"),
     "claimManagement": MessageLookupByLibrary.simpleMessage(
       "ادارة طلبات الصيانة",
     ),
-    "claimNumber": MessageLookupByLibrary.simpleMessage("طلب #"),
+    "claimNumber": MessageLookupByLibrary.simpleMessage("طلب#"),
     "claimStatus": MessageLookupByLibrary.simpleMessage("حالة الطلب "),
-    "claimSubCategory": MessageLookupByLibrary.simpleMessage(
-      "فئة الطلب الفرعية",
-    ),
-    "claimType": MessageLookupByLibrary.simpleMessage("نوع الطلب "),
+    "claimSubCategory": MessageLookupByLibrary.simpleMessage("الفئة الفرعية"),
+    "claimType": MessageLookupByLibrary.simpleMessage("النوع"),
     "claimUpdate": MessageLookupByLibrary.simpleMessage("تحديث الطلب"),
     "claims": MessageLookupByLibrary.simpleMessage("الصيانة"),
     "claimsRequests": MessageLookupByLibrary.simpleMessage("طلبات الصيانة"),
@@ -120,6 +120,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "closedClaims": MessageLookupByLibrary.simpleMessage(
       "طلبات الصيانة المغلقة",
     ),
+    "codeExpired": MessageLookupByLibrary.simpleMessage(
+      "انتهت صلاحية الكود. اضغط إعادة إرسال الكود للحصول على كود جديد.",
+    ),
+    "codeResent": MessageLookupByLibrary.simpleMessage("تم إرسال كود جديد"),
     "comment": MessageLookupByLibrary.simpleMessage("تعليق"),
     "commentAdded": MessageLookupByLibrary.simpleMessage("تم اضافة التعليق"),
     "comments": MessageLookupByLibrary.simpleMessage("التعليقات"),
@@ -194,6 +198,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "emailOrUsernameRequired": MessageLookupByLibrary.simpleMessage(
       "البريد الإلكتروني أو اسم المستخدم مطلوب",
     ),
+    "emailVerified": MessageLookupByLibrary.simpleMessage(
+      "تم تأكيد البريد الإلكتروني بنجاح",
+    ),
     "emailisnotvalid": MessageLookupByLibrary.simpleMessage(
       "البريد الالكتروني غير صحيح",
     ),
@@ -211,6 +218,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "endDate": MessageLookupByLibrary.simpleMessage("تاريخ النهاية"),
     "endOn": MessageLookupByLibrary.simpleMessage("ينتهي في"),
     "enterAllData": MessageLookupByLibrary.simpleMessage("ادخل كل البيانات"),
+    "enterCodeSentTo": m0,
     "enterContractNoAndEndDate": MessageLookupByLibrary.simpleMessage(
       "ادخل رقم العقد وتاريخ الانتهاء الجديد",
     ),
@@ -234,6 +242,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "enterUnlinkReasonHere": MessageLookupByLibrary.simpleMessage(
       "اكتب سبب إلغاء الربط هنا",
+    ),
+    "enterVerificationCode": MessageLookupByLibrary.simpleMessage(
+      "ادخل كود التحقق",
     ),
     "enterYourEmailAndInstructionsWillBeSentToYou":
         MessageLookupByLibrary.simpleMessage(
@@ -305,6 +316,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "intro_text_4": MessageLookupByLibrary.simpleMessage(
       "Plumber & expart nearby you",
     ),
+    "invalidCode": MessageLookupByLibrary.simpleMessage(
+      "الكود غير صحيح. يرجى التأكد منه والمحاولة مرة أخرى.",
+    ),
     "joinText": MessageLookupByLibrary.simpleMessage(
       "شركة إماراتية تقدم حلولاً ذكية تتماشى مع تطلعات العملاء المتنوعة",
     ),
@@ -357,6 +371,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "لا يوجد تفاصيل لطلب الصيانة",
     ),
     "noData": MessageLookupByLibrary.simpleMessage("لا يوجد بيانات"),
+    "noDataAvailable": MessageLookupByLibrary.simpleMessage("لا توجد بيانات"),
     "noFiles": MessageLookupByLibrary.simpleMessage("لا توجد ملفات"),
     "noImageSelected": MessageLookupByLibrary.simpleMessage("لم تختار اي صورة"),
     "noResults": MessageLookupByLibrary.simpleMessage("لا توجد نتائج"),
@@ -376,6 +391,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "passwordIsTooLong": MessageLookupByLibrary.simpleMessage(
       "كلمة المرور كبيرة جدا",
     ),
+    "passwordNotStrong": MessageLookupByLibrary.simpleMessage(
+      "كلمة المرور لا تستوفي كل الشروط بالأسفل",
+    ),
     "passwordStrengthRule": MessageLookupByLibrary.simpleMessage(
       "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على حروف وأرقام",
     ),
@@ -387,6 +405,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "passwordsDoNotMatch": MessageLookupByLibrary.simpleMessage(
       "كلمتا المرور غير متطابقتين",
+    ),
+    "passwordsMatch": MessageLookupByLibrary.simpleMessage(
+      "كلمتا المرور متطابقتان",
     ),
     "paste": MessageLookupByLibrary.simpleMessage("لصق"),
     "pasteQrCodeHere": MessageLookupByLibrary.simpleMessage(
@@ -424,6 +445,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileUpdatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "تم تعديل الملف الشخصي بنجاح",
     ),
+    "pwRuleLength": MessageLookupByLibrary.simpleMessage("8 أحرف على الأقل"),
+    "pwRuleLower": MessageLookupByLibrary.simpleMessage(
+      "يحتوي على حرف إنجليزي صغير",
+    ),
+    "pwRuleNumber": MessageLookupByLibrary.simpleMessage("يحتوي على رقم"),
+    "pwRuleSpecial": MessageLookupByLibrary.simpleMessage(
+      "يحتوي على رمز خاص (@، #، \$، %، ...)",
+    ),
+    "pwRuleUpper": MessageLookupByLibrary.simpleMessage(
+      "يحتوي على حرف إنجليزي كبير",
+    ),
     "qrCode": MessageLookupByLibrary.simpleMessage("رمز الاستجابة السريعة"),
     "qrCodeTip": MessageLookupByLibrary.simpleMessage(
       "ملاحظه: تأكد من نسخ الرابط بالكامل من بريدك الألكتروني لتجنب أي أخطاء. إذا واجهت اي مشاكل, يرجي الأتصال بفريق الدعم للحصول علي المساعدة",
@@ -447,6 +479,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "requestFailed": MessageLookupByLibrary.simpleMessage("فشل الطلب"),
     "requestNotes": MessageLookupByLibrary.simpleMessage("ملاحظات أخري"),
     "required": MessageLookupByLibrary.simpleMessage("مطلوب"),
+    "resendCode": MessageLookupByLibrary.simpleMessage("إعادة إرسال الكود"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("حفظ التغييرات"),
     "scan": MessageLookupByLibrary.simpleMessage("مسح"),
     "search": MessageLookupByLibrary.simpleMessage("بحث"),
@@ -465,7 +498,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectUnit": MessageLookupByLibrary.simpleMessage("اختر الوحدة"),
     "sendRequestLink": MessageLookupByLibrary.simpleMessage("إرسال رابط الطلب"),
     "sendVerificationCode": MessageLookupByLibrary.simpleMessage(
-      "إرسال رمز التحقق",
+      "إرسال كود التحقق",
     ),
     "sending": MessageLookupByLibrary.simpleMessage("جاري الإرسال..."),
     "sessionTimeoutPleaseLogin": MessageLookupByLibrary.simpleMessage(
@@ -529,7 +562,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unitRenewSuccessfully": MessageLookupByLibrary.simpleMessage(
       "تم تجديد الوحده بنجاح",
     ),
-    "unitRequestCode": MessageLookupByLibrary.simpleMessage("الطلب #"),
+    "unitRequestCode": MessageLookupByLibrary.simpleMessage("الطلب#"),
     "unitRequestUnlinked": MessageLookupByLibrary.simpleMessage(
       "تم الغاء ربط الوحدة",
     ),
@@ -563,7 +596,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "قم بإرفاق صورة الهوية",
     ),
     "useAnotherEmail": MessageLookupByLibrary.simpleMessage(
-      "استخدام بريد إلكتروني آخر",
+      "إستخدام بريد إلكتروني آخر",
     ),
     "useAnotherEmailTitle": MessageLookupByLibrary.simpleMessage(
       "استخدام بريد إلكتروني آخر",
@@ -572,7 +605,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "هذا المستخدم غير موجود",
     ),
     "userRemarks": MessageLookupByLibrary.simpleMessage("ملاحظات العميل"),
-    "verificationSentNotice": m0,
+    "verificationSentNotice": m1,
+    "verify": MessageLookupByLibrary.simpleMessage("تحقق"),
+    "verifyYourEmail": MessageLookupByLibrary.simpleMessage(
+      "تأكيد البريد الإلكتروني",
+    ),
     "versionLabel": MessageLookupByLibrary.simpleMessage("رقم الإصدار"),
     "welcome": MessageLookupByLibrary.simpleMessage("مرحبا"),
     "welcomeBackToClimizer": MessageLookupByLibrary.simpleMessage(

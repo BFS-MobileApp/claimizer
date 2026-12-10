@@ -13,6 +13,7 @@ class Api {
   // Temporary-user account completion
   static const String propertyLoginApiCall = "property-login";
   static const String propertySendVerificationApiCall = "property-login/send-verification";
+  static const String propertyVerifyCodeApiCall = "property-login/verify-code";
   static const String statisticsApiCall = "statistics";
   static const String claimsApiCall = "claims?per_page=1000";
   static const String profileApiCall = "profile";

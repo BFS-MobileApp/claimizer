@@ -35,7 +35,7 @@ class NoDataWidgetGrid extends StatelessWidget {
               )),
           SizedBox(height: 2.w),
           Text(
-            S.of(context)!.noResults,
+            S.of(context).noDataAvailable,
             style: MTextStyles.textDark14,
           ),
           Gaps.vGap6,

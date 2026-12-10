@@ -239,7 +239,6 @@ class ClaimsDetailsScreenState extends BaseState<ClaimsDetailsScreen, ClaimsDeta
             children: [
               CardHeader(
                 title: '${S.of(context).claimNumber} ${AppUi.ltr(claim.referenceId)}', // same number as the list card
-                subtitle: claim.unit?.building,
                 trailing: StatusChip(label: status, color: StatusColors.of(context, status)),
               ),
               InfoRow(label: S.of(context).yourBuilding, value: claim.unit?.building),

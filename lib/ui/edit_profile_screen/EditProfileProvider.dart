@@ -57,4 +57,8 @@ class EditProfileProvider<T> extends BaseProvider<T> {
     _selectedTabIndex = value;
     notifyListeners();
   }
+
+  /// For initState: resets the tab without notifying (notifying while the
+  /// tree builds throws "setState() called during build").
+  void resetTabSilently() => _selectedTabIndex = 0;
 }

@@ -4,6 +4,7 @@ import 'package:Cliamizer/CommonUtils/image_utils.dart';
 import 'package:Cliamizer/base/view/base_state.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http_parser/http_parser.dart';
@@ -52,7 +53,7 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
     provider = context.read<EditProfileProvider>();
     mPresenter.getProfileData();
     _tabController = TabController(length: 2, vsync: this);
-    provider.selectedTabIndex = 0;
+    provider.resetTabSilently();
   }
 
   Future getImageFromCamera() async {
@@ -613,9 +614,8 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
               if (passwordController.text.isEmpty) {
                 return S.of(context)!.passwordisrequired;
               }
-              if (passwordController.text.length < 8) {
-                return S.of(context)!.passwordistooshort;
-              }
+              final rule = PasswordRules.validator(passwordController.text);
+              if (rule != null) return rule;
               if (passwordController.text.length > 20) {
                 return S.of(context)!.passwordIsTooLong;
               }
@@ -628,6 +628,7 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
             textInputAction: TextInputAction.next,
             onEditingComplete: () => FocusScope.of(context).nextFocus(),
           ),
+          PasswordChecklist(controller: passwordController),
         ],
       ),
     );
@@ -685,14 +686,11 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
               if (confirmPasswordController.text.isEmpty) {
                 return S.of(context)!.passwordisrequired;
               }
-              if (confirmPasswordController.text.length < 8) {
-                return S.of(context)!.passwordistooshort;
-              }
               if (confirmPasswordController.text.length > 20) {
                 return S.of(context)!.passwordIsTooLong;
               }
               if (confirmPasswordController.text != passwordController.text) {
-                return "Password doesn't match";
+                return S.of(context).passwordsDoNotMatch;
               }
               return null;
             },
@@ -706,6 +704,7 @@ class EditProfileScreenState extends BaseState<EditProfileScreen, EditProfilePre
               // _submitForm(),
             },
           ),
+          PasswordMatchLine(password: passwordController, confirm: confirmPasswordController),
         ],
       ),
     );

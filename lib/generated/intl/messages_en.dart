@@ -20,7 +20,9 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(email) =>
+  static String m0(email) => "Enter the verification code we sent to ${email}";
+
+  static String m1(email) =>
       "A verification email has been sent to ${email}. Once you verify it, you can use this email.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -63,7 +65,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Are Your Sure To Renew This Unit",
     ),
     "assignedClaims": MessageLookupByLibrary.simpleMessage("Assigned Claims"),
-    "availableTime": MessageLookupByLibrary.simpleMessage("Available time"),
+    "availableTime": MessageLookupByLibrary.simpleMessage("Available Time"),
     "back": MessageLookupByLibrary.simpleMessage("Back"),
     "backAgainToCloseApp": MessageLookupByLibrary.simpleMessage(
       "Back again to close app",
@@ -94,17 +96,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseOptionToFindUnit": MessageLookupByLibrary.simpleMessage(
       "Choose One Option To Find Your Unit",
     ),
-    "claimCategory": MessageLookupByLibrary.simpleMessage("Claim category"),
+    "claimCategory": MessageLookupByLibrary.simpleMessage("Category"),
     "claimClosed": MessageLookupByLibrary.simpleMessage("Claim Closed"),
     "claimDeleted": MessageLookupByLibrary.simpleMessage("Claim Deleted"),
     "claimDetails": MessageLookupByLibrary.simpleMessage("Claim Details"),
     "claimManagement": MessageLookupByLibrary.simpleMessage("Claim Management"),
-    "claimNumber": MessageLookupByLibrary.simpleMessage("Claim #"),
+    "claimNumber": MessageLookupByLibrary.simpleMessage("Claim#"),
     "claimStatus": MessageLookupByLibrary.simpleMessage("Claim Status"),
-    "claimSubCategory": MessageLookupByLibrary.simpleMessage(
-      "Claim sub category",
-    ),
-    "claimType": MessageLookupByLibrary.simpleMessage("Claim type"),
+    "claimSubCategory": MessageLookupByLibrary.simpleMessage("Subcategory"),
+    "claimType": MessageLookupByLibrary.simpleMessage("Type"),
     "claimUpdate": MessageLookupByLibrary.simpleMessage("Claim Update"),
     "claims": MessageLookupByLibrary.simpleMessage("Claims"),
     "claimsRequests": MessageLookupByLibrary.simpleMessage("Claims Requests"),
@@ -115,6 +115,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "closeThisClaim": MessageLookupByLibrary.simpleMessage("Close This Claim?"),
     "closedClaims": MessageLookupByLibrary.simpleMessage("Closed Claims"),
+    "codeExpired": MessageLookupByLibrary.simpleMessage(
+      "This code has expired. Tap Resend Code to get a new one.",
+    ),
+    "codeResent": MessageLookupByLibrary.simpleMessage(
+      "A new code has been sent",
+    ),
     "comment": MessageLookupByLibrary.simpleMessage("Comment"),
     "commentAdded": MessageLookupByLibrary.simpleMessage("Comment Added"),
     "comments": MessageLookupByLibrary.simpleMessage("Comments"),
@@ -185,6 +191,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "emailOrUsernameRequired": MessageLookupByLibrary.simpleMessage(
       "Email or username is required",
     ),
+    "emailVerified": MessageLookupByLibrary.simpleMessage(
+      "Email verified successfully",
+    ),
     "emailisnotvalid": MessageLookupByLibrary.simpleMessage("Email is invalid"),
     "emailisrequired": MessageLookupByLibrary.simpleMessage(
       "Email is required",
@@ -201,6 +210,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "endDate": MessageLookupByLibrary.simpleMessage("End Date"),
     "endOn": MessageLookupByLibrary.simpleMessage("End On"),
     "enterAllData": MessageLookupByLibrary.simpleMessage("Enter All Data"),
+    "enterCodeSentTo": m0,
     "enterContractNoAndEndDate": MessageLookupByLibrary.simpleMessage(
       "Enter contract no and end date",
     ),
@@ -224,6 +234,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "enterUnlinkReasonHere": MessageLookupByLibrary.simpleMessage(
       "Enter your Unlink Reason Here",
+    ),
+    "enterVerificationCode": MessageLookupByLibrary.simpleMessage(
+      "Enter the verification code",
     ),
     "enterYourEmailAndInstructionsWillBeSentToYou":
         MessageLookupByLibrary.simpleMessage(
@@ -297,6 +310,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "intro_text_4": MessageLookupByLibrary.simpleMessage(
       "Plumber & expart nearby you",
     ),
+    "invalidCode": MessageLookupByLibrary.simpleMessage(
+      "The code is incorrect. Please check it and try again.",
+    ),
     "joinText": MessageLookupByLibrary.simpleMessage(
       "An UAE company that provides entertainment solutions in line with the diverse aspirations of customers",
     ),
@@ -347,6 +363,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "NO DETAILS OF CLAIM FOUND",
     ),
     "noData": MessageLookupByLibrary.simpleMessage("No Data"),
+    "noDataAvailable": MessageLookupByLibrary.simpleMessage(
+      "No Data Available",
+    ),
     "noFiles": MessageLookupByLibrary.simpleMessage("No Files"),
     "noImageSelected": MessageLookupByLibrary.simpleMessage(
       "No image selected.",
@@ -366,6 +385,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "passwordIsTooLong": MessageLookupByLibrary.simpleMessage(
       "Password is too long",
     ),
+    "passwordNotStrong": MessageLookupByLibrary.simpleMessage(
+      "Password doesn\'t meet all the rules below",
+    ),
     "passwordStrengthRule": MessageLookupByLibrary.simpleMessage(
       "Password must be at least 8 characters and include letters and numbers",
     ),
@@ -378,6 +400,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "passwordsDoNotMatch": MessageLookupByLibrary.simpleMessage(
       "Passwords do not match",
     ),
+    "passwordsMatch": MessageLookupByLibrary.simpleMessage("Passwords match"),
     "paste": MessageLookupByLibrary.simpleMessage("Paste"),
     "pasteQrCodeHere": MessageLookupByLibrary.simpleMessage(
       "Paste Your QR Code / Unit Link Here",
@@ -416,6 +439,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileUpdatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Profile Updated Successfully",
     ),
+    "pwRuleLength": MessageLookupByLibrary.simpleMessage(
+      "At least 8 characters",
+    ),
+    "pwRuleLower": MessageLookupByLibrary.simpleMessage(
+      "Contains one lowercase letter",
+    ),
+    "pwRuleNumber": MessageLookupByLibrary.simpleMessage("Contains one number"),
+    "pwRuleSpecial": MessageLookupByLibrary.simpleMessage(
+      "Contains one special character (@, #, \$, %, etc.)",
+    ),
+    "pwRuleUpper": MessageLookupByLibrary.simpleMessage(
+      "Contains one uppercase letter",
+    ),
     "qrCode": MessageLookupByLibrary.simpleMessage("QR Code"),
     "qrCodeTip": MessageLookupByLibrary.simpleMessage(
       "Tip : To link your flat to your account. please paste the link you received on your email below and click \'search\'.",
@@ -437,6 +473,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "requestFailed": MessageLookupByLibrary.simpleMessage("Request Failed"),
     "requestNotes": MessageLookupByLibrary.simpleMessage("Other Notes"),
     "required": MessageLookupByLibrary.simpleMessage("Required"),
+    "resendCode": MessageLookupByLibrary.simpleMessage("Resend Code"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save Changes"),
     "scan": MessageLookupByLibrary.simpleMessage("Scan"),
     "search": MessageLookupByLibrary.simpleMessage("Search"),
@@ -457,7 +494,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Send Request Link",
     ),
     "sendVerificationCode": MessageLookupByLibrary.simpleMessage(
-      "Send Verification",
+      "Send Verification Code",
     ),
     "sending": MessageLookupByLibrary.simpleMessage("Sending..."),
     "sessionTimeoutPleaseLogin": MessageLookupByLibrary.simpleMessage(
@@ -519,7 +556,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unitRenewSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Unit Renew Successfully",
     ),
-    "unitRequestCode": MessageLookupByLibrary.simpleMessage("Request #"),
+    "unitRequestCode": MessageLookupByLibrary.simpleMessage("Request#"),
     "unitRequestUnlinked": MessageLookupByLibrary.simpleMessage(
       "Unit UnLinked",
     ),
@@ -566,7 +603,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "This user does not exist",
     ),
     "userRemarks": MessageLookupByLibrary.simpleMessage("Tenant Remarks"),
-    "verificationSentNotice": m0,
+    "verificationSentNotice": m1,
+    "verify": MessageLookupByLibrary.simpleMessage("Verify"),
+    "verifyYourEmail": MessageLookupByLibrary.simpleMessage(
+      "Verify Your Email",
+    ),
     "versionLabel": MessageLookupByLibrary.simpleMessage("Version"),
     "welcome": MessageLookupByLibrary.simpleMessage("Welcome"),
     "welcomeBackToClimizer": MessageLookupByLibrary.simpleMessage(

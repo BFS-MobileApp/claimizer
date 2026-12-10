@@ -36,12 +36,7 @@ class NoDataWidget extends StatelessWidget {
                   )),
               SizedBox(height: 20),
               Text(
-                S.of(context)!.noResults,
-                style: Theme.of(context).appBarTheme.titleTextStyle,
-              ),
-              SizedBox(height: 20),
-              Text(
-                S.of(context)!.sorryThereAreNoResultsForThisSearchPleaseTry,
+                S.of(context).noDataAvailable,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).appBarTheme.titleTextStyle,
               ),

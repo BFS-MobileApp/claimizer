@@ -31,19 +31,19 @@ class _BuildBuildingUnitDropDownState extends State<BuildBuildingUnitDropDown> {
       builder: (context, pr, child){
         print(pr.selectedUnit);
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 8),
-          decoration: new BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: MColors.textFieldBorder),
+          height: AppUi.buttonHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppUi.fieldRadius),
+            border: Border.all(color: AppUi.border(context)),
             color: AppUi.fieldFill(context),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               isExpanded: true,
-              hint: Text(
-                S.of(context)!.selectUnit,
-                style: MTextStyles.textMain14.copyWith(color: MColors.light_text_color),
-              ),
+              style: AppUi.fieldText(context, size: 15),
+              dropdownColor: AppUi.surface(context),
+              hint: Text(S.of(context).selectUnit, style: AppUi.fieldHint(context, size: 14)),
               value: pr.buildingUnitsList.any((e) => e.code == pr.selectedUnit)
                   ? pr.selectedUnit
                   : null,

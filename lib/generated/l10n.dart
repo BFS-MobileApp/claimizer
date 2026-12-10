@@ -959,35 +959,30 @@ class S {
     return Intl.message('Unit', name: 'yourUnit', desc: '', args: []);
   }
 
-  /// `Claim category`
+  /// `Category`
   String get claimCategory {
-    return Intl.message(
-      'Claim category',
-      name: 'claimCategory',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Category', name: 'claimCategory', desc: '', args: []);
   }
 
-  /// `Claim sub category`
+  /// `Subcategory`
   String get claimSubCategory {
     return Intl.message(
-      'Claim sub category',
+      'Subcategory',
       name: 'claimSubCategory',
       desc: '',
       args: [],
     );
   }
 
-  /// `Claim type`
+  /// `Type`
   String get claimType {
-    return Intl.message('Claim type', name: 'claimType', desc: '', args: []);
+    return Intl.message('Type', name: 'claimType', desc: '', args: []);
   }
 
-  /// `Available time`
+  /// `Available Time`
   String get availableTime {
     return Intl.message(
-      'Available time',
+      'Available Time',
       name: 'availableTime',
       desc: '',
       args: [],
@@ -1864,10 +1859,10 @@ class S {
     return Intl.message('Renew Notes', name: 'renewNotes', desc: '', args: []);
   }
 
-  /// `Request #`
+  /// `Request#`
   String get unitRequestCode {
     return Intl.message(
-      'Request #',
+      'Request#',
       name: 'unitRequestCode',
       desc: '',
       args: [],
@@ -2399,9 +2394,9 @@ class S {
     );
   }
 
-  /// `Claim #`
+  /// `Claim#`
   String get claimNumber {
-    return Intl.message('Claim #', name: 'claimNumber', desc: '', args: []);
+    return Intl.message('Claim#', name: 'claimNumber', desc: '', args: []);
   }
 
   /// `Welcome to Claimizer!`
@@ -2619,10 +2614,10 @@ class S {
     );
   }
 
-  /// `Send Verification`
+  /// `Send Verification Code`
   String get sendVerificationCode {
     return Intl.message(
-      'Send Verification',
+      'Send Verification Code',
       name: 'sendVerificationCode',
       desc: '',
       args: [],
@@ -2674,6 +2669,166 @@ class S {
     return Intl.message(
       'Email or username is required',
       name: 'emailOrUsernameRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No Data Available`
+  String get noDataAvailable {
+    return Intl.message(
+      'No Data Available',
+      name: 'noDataAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `At least 8 characters`
+  String get pwRuleLength {
+    return Intl.message(
+      'At least 8 characters',
+      name: 'pwRuleLength',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contains one lowercase letter`
+  String get pwRuleLower {
+    return Intl.message(
+      'Contains one lowercase letter',
+      name: 'pwRuleLower',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contains one uppercase letter`
+  String get pwRuleUpper {
+    return Intl.message(
+      'Contains one uppercase letter',
+      name: 'pwRuleUpper',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contains one number`
+  String get pwRuleNumber {
+    return Intl.message(
+      'Contains one number',
+      name: 'pwRuleNumber',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contains one special character (@, #, $, %, etc.)`
+  String get pwRuleSpecial {
+    return Intl.message(
+      'Contains one special character (@, #, \$, %, etc.)',
+      name: 'pwRuleSpecial',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passwords match`
+  String get passwordsMatch {
+    return Intl.message(
+      'Passwords match',
+      name: 'passwordsMatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Password doesn't meet all the rules below`
+  String get passwordNotStrong {
+    return Intl.message(
+      'Password doesn\'t meet all the rules below',
+      name: 'passwordNotStrong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verify Your Email`
+  String get verifyYourEmail {
+    return Intl.message(
+      'Verify Your Email',
+      name: 'verifyYourEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter the verification code we sent to {email}`
+  String enterCodeSentTo(Object email) {
+    return Intl.message(
+      'Enter the verification code we sent to $email',
+      name: 'enterCodeSentTo',
+      desc: '',
+      args: [email],
+    );
+  }
+
+  /// `Enter the verification code`
+  String get enterVerificationCode {
+    return Intl.message(
+      'Enter the verification code',
+      name: 'enterVerificationCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verify`
+  String get verify {
+    return Intl.message('Verify', name: 'verify', desc: '', args: []);
+  }
+
+  /// `Resend Code`
+  String get resendCode {
+    return Intl.message('Resend Code', name: 'resendCode', desc: '', args: []);
+  }
+
+  /// `A new code has been sent`
+  String get codeResent {
+    return Intl.message(
+      'A new code has been sent',
+      name: 'codeResent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email verified successfully`
+  String get emailVerified {
+    return Intl.message(
+      'Email verified successfully',
+      name: 'emailVerified',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This code has expired. Tap Resend Code to get a new one.`
+  String get codeExpired {
+    return Intl.message(
+      'This code has expired. Tap Resend Code to get a new one.',
+      name: 'codeExpired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The code is incorrect. Please check it and try again.`
+  String get invalidCode {
+    return Intl.message(
+      'The code is incorrect. Please check it and try again.',
+      name: 'invalidCode',
       desc: '',
       args: [],
     );
