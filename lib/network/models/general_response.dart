@@ -1,6 +1,8 @@
 class GeneralResponse {
   dynamic data;
   dynamic status;
+  /// Some endpoints report the result as "success": true/false.
+  dynamic success;
   String? message;
 
   GeneralResponse({this.data, this.status, this.message});
@@ -8,6 +10,7 @@ class GeneralResponse {
   GeneralResponse.fromJson(dynamic json) {
     data = json["data"];
     status = json["status"];
+    success = json["success"];
     message = json["message"];
   }
 

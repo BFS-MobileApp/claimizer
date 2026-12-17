@@ -162,6 +162,8 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
           if (data.status == "success") {
             print('here');
             view.provider.newLinkRequestDataBean = data.data;
+            view.provider.companyName.text = (data.data.company ?? '').toString();
+            view.provider.buildingName.text = (data.data.building ?? '').toString();
             view.provider.isQrCodeValid = !view.provider.isQrCodeValid;
             view.provider.value.text = value ?? '';
             view.provider.contractNo.text = contractNum ?? '';
@@ -266,6 +268,8 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
           if (data.status == "success") {
             print('here');
             view.provider.newLinkRequestDataBean = data.data;
+            view.provider.companyName.text = (data.data.company ?? '').toString();
+            view.provider.buildingName.text = (data.data.building ?? '').toString();
             view.provider.isQrCodeValid = !view.provider.isQrCodeValid;
             view.provider.qrCode.text = qrCode ?? '';
             view.provider.contractNo.text = contractNum ?? '';
@@ -320,6 +324,8 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
           if (data.status == "success") {
             print('here');
             view.provider.newLinkRequestDataBean = data.data;
+            view.provider.companyName.text = (data.data.company ?? '').toString();
+            view.provider.buildingName.text = (data.data.building ?? '').toString();
             view.provider.isQrCodeValid = !view.provider.isQrCodeValid;
             view.provider.qrCode.text = qrCode ?? '';
             view.provider.contractNo.text = contractNum ?? '';
@@ -370,6 +376,8 @@ class UnitPresenter extends BasePresenter<UnitsScreenState> {
           if (data.status == "success") {
             view.provider.buildingUnitsList = data.data!.units!;
             view.provider.linkListRequestDataBean = data.data!;
+            view.provider.companyName.text = (data.data!.company ?? '').toString();
+            view.provider.buildingName.text = (data.data!.building ?? '').toString();
             view.provider.isQrCodeValid = !view.provider.isQrCodeValid;
             view.provider.qrCode.text = qrCode ?? '';
             view.provider.hasStartDate = false;

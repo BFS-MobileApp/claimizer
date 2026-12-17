@@ -2833,6 +2833,26 @@ class S {
       args: [],
     );
   }
+
+  /// `Continue With Google`
+  String get continueWithGoogle {
+    return Intl.message(
+      'Continue With Google',
+      name: 'continueWithGoogle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Password must be at least 5 characters.`
+  String get passwordMinLength5 {
+    return Intl.message(
+      'Password must be at least 5 characters.',
+      name: 'passwordMinLength5',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -147,6 +147,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "continueWithApple": MessageLookupByLibrary.simpleMessage(
       "تسجيل الدخول بأستخدام ابل",
     ),
+    "continueWithGoogle": MessageLookupByLibrary.simpleMessage(
+      "المتابعة بحساب Google",
+    ),
     "contractCopy": MessageLookupByLibrary.simpleMessage("نسخة العقد"),
     "contractEndDate": MessageLookupByLibrary.simpleMessage(
       "تاريخ انتهاء العقد",
@@ -390,6 +393,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "passwordIsTooLong": MessageLookupByLibrary.simpleMessage(
       "كلمة المرور كبيرة جدا",
+    ),
+    "passwordMinLength5": MessageLookupByLibrary.simpleMessage(
+      "يجب ألا تقل كلمة المرور عن 5 أحرف.",
     ),
     "passwordNotStrong": MessageLookupByLibrary.simpleMessage(
       "كلمة المرور لا تستوفي كل الشروط بالأسفل",

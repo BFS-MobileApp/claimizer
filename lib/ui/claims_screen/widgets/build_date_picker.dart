@@ -1,3 +1,4 @@
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:Cliamizer/ui/claims_screen/ClaimsProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -30,7 +31,8 @@ class BuildDatePicker extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: MColors.textFieldBorder),
+            border: Border.all(color: AppUi.border(context)),
+            color: AppUi.fieldFill(context),
           ),
           padding: EdgeInsets.all(10.0),
           child: Row(
@@ -38,7 +40,7 @@ class BuildDatePicker extends StatelessWidget {
             children: [
               Text(
                 DateFormat('yyyy-MM-dd', 'en').format(pr.selectedDate),
-                style: MTextStyles.textMain14.copyWith(color: MColors.light_text_color),
+                style: AppUi.fieldText(context),
               ),
               SvgPicture.asset(ImageUtils.getSVGPath("calendar")),
             ],

@@ -1,3 +1,4 @@
+import 'package:Cliamizer/CommonUtils/server_message.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:Cliamizer/CommonUtils/image_utils.dart';
@@ -365,6 +366,14 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
     // loader and stays disabled until this future completes.
     await requestFutureData<ClaimsRequestResponse>(Method.post,
         params: formData, options: Options(headers: header), endPoint: Api.claimsApiCall, onSuccess: (data) {
+      // Only a response with the new claim id is a real success. A rejected
+      // claim (e.g. "The file.0 must be a file of type ...") can come back as
+      // HTTP 200: stay on the Confirm step, keep the form, show the message.
+      if (!_claimCreated(data)) {
+        final msg = (data?.message ?? '').toString().trim();
+        view.showToasts(ServerMessage.localize(msg.isEmpty ? S.current.anErrorOccurredTryAgainLater : msg), "error");
+        return;
+      }
       if (data != null) {
         print('~~~~~~~~~~~~~~${data.id}');
         showDialog(
@@ -381,9 +390,18 @@ class ClaimsPresenter extends BasePresenter<ClaimsScreenState> {
         EventBusUtils.getInstance().fire(ReloadEvent(isRefresh: true));
       }
     }, onError: (code, msg) {
-      print(msg+'doddd'+' '+code.toString());
-      view.showToasts(msg, "error");
+      final text = (msg ?? '').toString().trim();
+      view.showToasts(ServerMessage.localize(text.isEmpty ? S.current.anErrorOccurredTryAgainLater : text), "error");
     });
+  }
+
+  static bool _claimCreated(ClaimsRequestResponse? data) {
+    if (data == null) return false;
+    final s = data.success;
+    if (s == false || s == 0 || ['false', 'fail', 'failed', 'error', '0'].contains(s?.toString().toLowerCase().trim())) {
+      return false;
+    }
+    return (data.id ?? '').trim().isNotEmpty && data.id != 'null';
   }
   showProgress() {
     showDialog(

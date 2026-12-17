@@ -427,11 +427,16 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
       lastDate: DateTime(2100),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.light(
-            primary: MColors.primary_color,
-            onPrimary: Colors.white,
-            onSurface: MColors.primary_text_color,
-          ),
+          // Light scheme only in light mode; in dark mode keep the app's
+          // dark scheme (the forced light scheme drew dark text on the
+          // dark dialog).
+          colorScheme: AppUi.isDark(context)
+              ? Theme.of(context).colorScheme
+              : ColorScheme.light(
+                  primary: MColors.primary_color,
+                  onPrimary: Colors.white,
+                  onSurface: MColors.primary_text_color,
+                ),
           textButtonTheme: TextButtonThemeData(
             style: TextButton.styleFrom(
               foregroundColor: MColors.primary_color,

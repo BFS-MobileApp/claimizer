@@ -138,6 +138,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "continueWithApple": MessageLookupByLibrary.simpleMessage(
       "Continue With Apple",
     ),
+    "continueWithGoogle": MessageLookupByLibrary.simpleMessage(
+      "Continue With Google",
+    ),
     "contractCopy": MessageLookupByLibrary.simpleMessage("Contract Copy"),
     "contractEndDate": MessageLookupByLibrary.simpleMessage(
       "Contract End Date",
@@ -384,6 +387,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "passwordIsTooLong": MessageLookupByLibrary.simpleMessage(
       "Password is too long",
+    ),
+    "passwordMinLength5": MessageLookupByLibrary.simpleMessage(
+      "Password must be at least 5 characters.",
     ),
     "passwordNotStrong": MessageLookupByLibrary.simpleMessage(
       "Password doesn\'t meet all the rules below",

@@ -1,3 +1,4 @@
+import 'package:Cliamizer/CommonUtils/server_message.dart';
 import 'package:Cliamizer/base/presenter/base_presenter.dart';
 import 'package:Cliamizer/ui/user/forgot_password_screen/ForgotPasswordScreen.dart';
 
@@ -15,6 +16,7 @@ class ForgotPasswordPresenter
     await requestFutureData<ResetPasswordResponse>(
       Method.post,
       endPoint: Api.resetPasswordApiCall,
+      handleAuthErrors: false,
       params: bodyParams,
       onSuccess: (data) {
         view.closeProgress();
@@ -32,7 +34,7 @@ class ForgotPasswordPresenter
       },
       onError: (code, msg) {
         view.closeProgress();
-        view.showToasts(msg ?? "Something went wrong", "Error");
+        view.showToasts(ServerMessage.localize(msg ?? "Something went wrong"), "Error");
       },
     );
   }

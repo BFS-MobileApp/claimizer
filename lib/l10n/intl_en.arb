@@ -336,5 +336,7 @@
   "codeResent": "A new code has been sent",
   "emailVerified": "Email verified successfully",
   "codeExpired": "This code has expired. Tap Resend Code to get a new one.",
-  "invalidCode": "The code is incorrect. Please check it and try again."
+  "invalidCode": "The code is incorrect. Please check it and try again.",
+  "continueWithGoogle": "Continue With Google",
+  "passwordMinLength5": "Password must be at least 5 characters."
 }

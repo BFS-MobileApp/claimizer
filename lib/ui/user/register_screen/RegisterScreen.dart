@@ -558,13 +558,7 @@ class RegisterScreenState extends BaseState<RegisterScreen, RegisterPresenter>
           ],
         ),
         Gaps.vGap30,
-        InkWell(
-          onTap: () {},
-          child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 3.w),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: MColors.outlineBorderLight)),
-              child: SvgPicture.asset(ImageUtils.getSVGPath("continue_with_google"))),
-        ),
+        GoogleSignInButton(onTap: () {}),
       ],
     );
   }

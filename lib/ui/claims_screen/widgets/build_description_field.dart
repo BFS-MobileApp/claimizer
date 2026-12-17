@@ -1,3 +1,4 @@
+import 'package:Cliamizer/res/app_ui.dart';
 import 'package:Cliamizer/ui/claims_screen/ClaimsProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +17,8 @@ class BuildDescriptionField extends StatelessWidget {
         controller: pr.description,
         maxLines: 3,
         textInputAction: TextInputAction.done,
-        style: MTextStyles.textDark14,
+        // Theme-aware text (was dark navy, unreadable in dark mode).
+        style: AppUi.fieldText(context),
         validator: (val){
           if(val!.isEmpty){
             return S.of(context)!.descriptionRequired;
@@ -25,20 +27,20 @@ class BuildDescriptionField extends StatelessWidget {
         },
         decoration: InputDecoration(
           hintText: S.of(context)!.writeYourThoughtsHere,
-          hintStyle: MTextStyles.textMain14.copyWith(
-              color: MColors.secondary_text_color
-          ),
+          hintStyle: AppUi.fieldHint(context),
+          filled: true,
+          fillColor: AppUi.fieldFill(context),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: MColors.textFieldBorder),
+            borderSide: BorderSide(color: AppUi.border(context)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: MColors.textFieldBorder),
+            borderSide: BorderSide(color: AppUi.border(context)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: MColors.textFieldBorder),
+            borderSide: BorderSide(color: AppUi.border(context)),
           ),
         ),
       ),

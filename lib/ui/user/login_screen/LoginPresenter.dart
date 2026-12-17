@@ -1,3 +1,4 @@
+import 'package:Cliamizer/CommonUtils/server_message.dart';
 import 'dart:convert';
 
 import 'package:Cliamizer/base/presenter/base_presenter.dart';
@@ -32,7 +33,7 @@ class LoginPresenter extends BasePresenter<LoginScreenState> {
       view.showProgress(isDismiss: false);
       final identifier = (bodyParams['email'] ?? '').toString().trim();
       var handled = false;
-      await requestFutureData<LoginResponse>(Method.post, endPoint: Api.loginApiCall, params: bodyParams,
+      await requestFutureData<LoginResponse>(Method.post, endPoint: Api.loginApiCall, params: bodyParams, handleAuthErrors: false,
           onSuccess: (data) {
             handled = true;
             view.closeProgress();
@@ -50,8 +51,11 @@ class LoginPresenter extends BasePresenter<LoginScreenState> {
             // Scenario 4: temp username/password after the account was
             // activated -> normal login data comes back, but the tenant must
             // use the email (+ new password) from now on.
+            // The backend now sends the message to show; the local text is
+            // only a fallback when it sends none.
             if (_isTempUsername(identifier)) {
-              view.provider.setError(S.current.loginWithEmailNotTemp);
+              final serverMessage = ServerMessage.localize((data.message ?? '').toString().trim());
+              view.provider.setError(serverMessage.isNotEmpty ? serverMessage : S.current.loginWithEmailNotTemp);
               return;
             }
             view.showProgress(isDismiss: false);
@@ -97,7 +101,7 @@ class LoginPresenter extends BasePresenter<LoginScreenState> {
   /// The server's own message is shown when it sends one; the localized
   /// texts are the fallback when it returns only a status code.
   String _loginErrorMessage(int code, dynamic msg) {
-    final serverMessage = (msg ?? '').toString().trim();
+    final serverMessage = ServerMessage.localize((msg ?? '').toString().trim());
     if (serverMessage.isNotEmpty && serverMessage != 'Some Thing Wrong Happened') return serverMessage;
     switch (code) {
       case 404:

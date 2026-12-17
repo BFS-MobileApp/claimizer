@@ -1,3 +1,4 @@
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'dart:io';
 import 'dart:math';
 import 'package:Cliamizer/CommonUtils/image_utils.dart';
@@ -339,6 +340,9 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
               if (text!.isEmpty) {
                 return S.of(context)!.passwordisrequired;
               }
+              if (text.length < 5) {
+                return S.of(context).passwordMinLength5;
+              }
               // if (text.length < 8) {
               //   return S.of(context).passwordistooshort;
               // }
@@ -401,15 +405,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
           ],
         ),
         Gaps.vGap30,
-        InkWell(
-          onTap: () async{
-            _handleSignIn();
-          },
-          child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 3.w),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: MColors.outlineBorderLight)),
-              child: SvgPicture.asset(ImageUtils.getSVGPath("continue_with_google"))),
-        ),
+        GoogleSignInButton(onTap: _handleSignIn),
       ],
     );
   }

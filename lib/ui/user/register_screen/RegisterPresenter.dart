@@ -1,3 +1,4 @@
+import 'package:Cliamizer/CommonUtils/server_message.dart';
 import 'dart:convert';
 
 import 'package:Cliamizer/base/presenter/base_presenter.dart';
@@ -18,7 +19,7 @@ import 'RegisterScreen.dart';
 class RegisterPresenter extends BasePresenter<RegisterScreenState> {
   Future doRegisterApiCall(Map<String, dynamic> bodyParams) async {
     view.showProgress(isDismiss: false);
-    await requestFutureData<LoginResponse>(Method.post, endPoint: Api.registerApiCall, params: bodyParams,
+    await requestFutureData<LoginResponse>(Method.post, endPoint: Api.registerApiCall, params: bodyParams, handleAuthErrors: false,
         onSuccess: (data) {
       view.closeProgress();
       if (data != null) {
@@ -30,7 +31,7 @@ class RegisterPresenter extends BasePresenter<RegisterScreenState> {
       }
     }, onError: (code, msg) {
       view.closeProgress();
-      view.provider.setError(msg);
+      view.provider.setError(ServerMessage.localize(msg));
     });
   }
 

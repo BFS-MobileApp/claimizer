@@ -155,9 +155,42 @@ class DarkStyle {
           borderSide: const BorderSide(color: Color(0xFF3A3A3A)),
         ),
       ),
-      datePickerTheme: const DatePickerThemeData(
+      // Date picker: dark surface, light text, brand red for the selected day.
+      datePickerTheme: DatePickerThemeData(
         backgroundColor: MColors.second_dark_color,
         surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: MColors.second_dark_color,
+        headerForegroundColor: MColors.text_dark_color,
+        dividerColor: const Color(0xFF3A3A3A),
+        weekdayStyle: const TextStyle(color: MColors.text2_dark_color),
+        dayForegroundColor: WidgetStateProperty.resolveWith((s) {
+          if (s.contains(WidgetState.selected)) return MColors.white;
+          if (s.contains(WidgetState.disabled)) return const Color(0xFF5A5A5A);
+          return MColors.text_dark_color;
+        }),
+        dayBackgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? MColors.primary_color : Colors.transparent),
+        todayForegroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? MColors.white : MColors.primary_color),
+        todayBackgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? MColors.primary_color : Colors.transparent),
+        todayBorder: const BorderSide(color: MColors.primary_color),
+        yearForegroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? MColors.white : MColors.text_dark_color),
+        yearBackgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? MColors.primary_color : Colors.transparent),
+        cancelButtonStyle: TextButton.styleFrom(foregroundColor: MColors.text2_dark_color),
+        confirmButtonStyle: TextButton.styleFrom(foregroundColor: const Color(0xFFF07A6A)),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: MColors.second_dark_color,
+        hourMinuteColor: const Color(0xFF2A2A2A),
+        hourMinuteTextColor: MColors.text_dark_color,
+        dialBackgroundColor: const Color(0xFF2A2A2A),
+        dialHandColor: MColors.primary_color,
+        dialTextColor: MColors.text_dark_color,
+        entryModeIconColor: MColors.text2_dark_color,
+        helpTextStyle: const TextStyle(color: MColors.text2_dark_color),
       ),
 
       // 🔹 Checkbox Theme
