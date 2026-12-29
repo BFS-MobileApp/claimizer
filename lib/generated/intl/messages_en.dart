@@ -249,7 +249,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enter Your Email Here",
     ),
     "enterYourMobileHere": MessageLookupByLibrary.simpleMessage(
-      "Enter Your Tenant Mobile Here",
+      "Enter Your Mobile Number Here",
     ),
     "enterYourNationalIdHere": MessageLookupByLibrary.simpleMessage(
       "Enter Your National ID / Trade License Here",
@@ -336,7 +336,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Your account is already activated. Please log in with your email and new password, not the temporary username.",
     ),
     "mobile": MessageLookupByLibrary.simpleMessage("Mobile"),
-    "mobileNumber": MessageLookupByLibrary.simpleMessage("Tenant Mobile"),
+    "mobileNumber": MessageLookupByLibrary.simpleMessage("Mobile Number"),
     "more": MessageLookupByLibrary.simpleMessage("More"),
     "morning": MessageLookupByLibrary.simpleMessage("Morning"),
     "myClaims": MessageLookupByLibrary.simpleMessage("My Claims"),
@@ -352,7 +352,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "newClaims": MessageLookupByLibrary.simpleMessage("New Claims"),
     "newClaimsDetails": MessageLookupByLibrary.simpleMessage(
-      "New Claims Details",
+      "Confirm New Claim",
     ),
     "newLinkRequest": MessageLookupByLibrary.simpleMessage("New Link Request"),
     "newPassword": MessageLookupByLibrary.simpleMessage("New Password"),
@@ -379,8 +379,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "only4ImagesAllowed": MessageLookupByLibrary.simpleMessage(
       "only 4 images allowed",
     ),
-    "orRegisterWith": MessageLookupByLibrary.simpleMessage("Or Register with"),
-    "passportNumber": MessageLookupByLibrary.simpleMessage("Tenant Passport"),
+    "orRegisterWith": MessageLookupByLibrary.simpleMessage("Or"),
+    "passportNumber": MessageLookupByLibrary.simpleMessage("Passport Number"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "passwordChangedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Password Changed Successfully",
@@ -413,6 +413,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pasteUnitLinkOrScan": MessageLookupByLibrary.simpleMessage(
       "Paste Your Unit Link Or Scan the QR code to get Started",
+    ),
+    "pdfOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not open this PDF. Check your internet connection and try again.",
     ),
     "personalProfile": MessageLookupByLibrary.simpleMessage("Personal Profile"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone Number"),
@@ -491,14 +494,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Select Main Category",
     ),
     "selectClaimSubcategory": MessageLookupByLibrary.simpleMessage(
-      "Select Sub Category",
+      "Select Subcategory",
     ),
     "selectClaimType": MessageLookupByLibrary.simpleMessage("Select Type"),
     "selectDate": MessageLookupByLibrary.simpleMessage("Select Date"),
     "selectUnit": MessageLookupByLibrary.simpleMessage("Select Unit"),
-    "sendRequestLink": MessageLookupByLibrary.simpleMessage(
-      "Send Request Link",
-    ),
+    "sendRequestLink": MessageLookupByLibrary.simpleMessage("Send Reset Link"),
     "sendVerificationCode": MessageLookupByLibrary.simpleMessage(
       "Send Verification Code",
     ),
@@ -545,6 +546,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "timeline": MessageLookupByLibrary.simpleMessage("Timeline"),
     "topUpdates": MessageLookupByLibrary.simpleMessage("Top Updates"),
+    "tryAgain": MessageLookupByLibrary.simpleMessage("Try Again"),
     "typeComment": MessageLookupByLibrary.simpleMessage(
       "Type your comments here",
     ),

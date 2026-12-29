@@ -257,7 +257,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ادخل بريدك الإلكتروني هنا",
     ),
     "enterYourMobileHere": MessageLookupByLibrary.simpleMessage(
-      "ادخل رقم هاتفك هنا",
+      "ادخل رقم هاتفك المتحرك هنا",
     ),
     "enterYourNationalIdHere": MessageLookupByLibrary.simpleMessage(
       "ادخل رقم الهوية / الرخصة التجارية هنا",
@@ -342,7 +342,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "تم تفعيل حسابك بالفعل. يرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور الجديدة وليس باسم المستخدم المؤقت.",
     ),
     "mobile": MessageLookupByLibrary.simpleMessage("رقم الهاتف المتحرك"),
-    "mobileNumber": MessageLookupByLibrary.simpleMessage("رقم موبايل المستأجر"),
+    "mobileNumber": MessageLookupByLibrary.simpleMessage("رقم الهاتف المتحرك"),
     "more": MessageLookupByLibrary.simpleMessage("المزيد"),
     "morning": MessageLookupByLibrary.simpleMessage("صباحا"),
     "myClaims": MessageLookupByLibrary.simpleMessage("طلباتي"),
@@ -360,7 +360,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "newClaims": MessageLookupByLibrary.simpleMessage("طلبات الصيانة الجديدة"),
     "newClaimsDetails": MessageLookupByLibrary.simpleMessage(
-      "تأكيد طلب الصيانة الجديد",
+      "تأكيد الطلب الجديد",
     ),
     "newLinkRequest": MessageLookupByLibrary.simpleMessage("طلب ربط جديد"),
     "newPassword": MessageLookupByLibrary.simpleMessage("كلمة المرور الجديدة"),
@@ -383,10 +383,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "only4ImagesAllowed": MessageLookupByLibrary.simpleMessage(
       "مسموح بإرفاق 4 صور كحد أقصي",
     ),
-    "orRegisterWith": MessageLookupByLibrary.simpleMessage("أو سجل بواسطة"),
-    "passportNumber": MessageLookupByLibrary.simpleMessage(
-      "رقم جواز سفر المستأجر",
-    ),
+    "orRegisterWith": MessageLookupByLibrary.simpleMessage("أو"),
+    "passportNumber": MessageLookupByLibrary.simpleMessage("رقم جواز السفر"),
     "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
     "passwordChangedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "تم تغيير كلمة المرور بنجاح",
@@ -421,6 +419,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pasteUnitLinkOrScan": MessageLookupByLibrary.simpleMessage(
       "انسخ لينك الربط الخاص بك او امسح رمز الأستجابه السريع",
+    ),
+    "pdfOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر فتح ملف PDF. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
     ),
     "personalProfile": MessageLookupByLibrary.simpleMessage("الملف الشخصي"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage(" التليفون المحمول"),
@@ -502,7 +503,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectClaimType": MessageLookupByLibrary.simpleMessage("اختر نوع الطلب "),
     "selectDate": MessageLookupByLibrary.simpleMessage("اختر التاريخ"),
     "selectUnit": MessageLookupByLibrary.simpleMessage("اختر الوحدة"),
-    "sendRequestLink": MessageLookupByLibrary.simpleMessage("إرسال رابط الطلب"),
+    "sendRequestLink": MessageLookupByLibrary.simpleMessage(
+      "إرسال رابط إعادة التعيين",
+    ),
     "sendVerificationCode": MessageLookupByLibrary.simpleMessage(
       "إرسال كود التحقق",
     ),
@@ -553,6 +556,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "theUnitIsReserved": MessageLookupByLibrary.simpleMessage("الوحدة مربوطة"),
     "timeline": MessageLookupByLibrary.simpleMessage("الخط الزمني"),
     "topUpdates": MessageLookupByLibrary.simpleMessage("اخر التحديثات"),
+    "tryAgain": MessageLookupByLibrary.simpleMessage("إعادة المحاولة"),
     "typeComment": MessageLookupByLibrary.simpleMessage("اكتب ملاحظاتك هنا"),
     "unit": MessageLookupByLibrary.simpleMessage("ينتهي تعاقد الوحدة "),
     "unitCode": MessageLookupByLibrary.simpleMessage("كود الوحدة: "),

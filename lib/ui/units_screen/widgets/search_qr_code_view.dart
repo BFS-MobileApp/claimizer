@@ -532,12 +532,12 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
       children: [
         Text(
           '* ',
-          style: TextStyle(color: MColors.primary_color, fontWeight: FontWeight.w600, fontSize: 13),
+          style: TextStyle(color: MColors.primary_color, fontWeight: FontWeight.w600, fontSize: AppUi.formFont),
         ),
         Flexible(
           child: Text(
             label,
-            style: TextStyle(color: AppUi.valueText(context), fontWeight: FontWeight.w500, fontSize: 13),
+            style: TextStyle(color: AppUi.valueText(context), fontWeight: FontWeight.w600, fontSize: AppUi.formFont),
           ),
         ),
         // const SizedBox(width: 8),
@@ -558,10 +558,10 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      style: AppUi.fieldText(context, size: 14),
+      style: AppUi.fieldText(context, size: AppUi.formFont),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppUi.fieldHint(context, size: 13),
+        hintStyle: AppUi.fieldHint(context),
         filled: true,
         fillColor: AppUi.fieldFill(context),
         contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.w),
@@ -578,48 +578,14 @@ class _SearchAboutUnitByQRState extends State<SearchAboutUnitByQR> {
     );
   }
 
-  Widget _sectionHeader(BuildContext context, String title) {
-    return Row(
-      children: [
-        Container(
-          width: 1.w,
-          height: 5.w,
-          margin: EdgeInsetsDirectional.only(end: 2.w),
-          decoration: BoxDecoration(color: MColors.primary_color, borderRadius: BorderRadius.circular(4)),
-        ),
-        Flexible(
-          child: Text(
-            title,
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppUi.valueText(context)),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _sectionHeader(BuildContext context, String title) => SectionTitle(title);
 
   Widget _detailHeader(BuildContext context, String title) {
     return Row(
       children: [
-        GestureDetector(
-          onTap: _onBack,
-          child: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: MColors.primary_color),
-        ),
-        SizedBox(width: 2.w),
-        Container(
-          width: 1.w,
-          height: 5.w,
-          margin: EdgeInsetsDirectional.only(end: 2.w),
-          decoration: BoxDecoration(color: MColors.primary_color, borderRadius: BorderRadius.circular(4)),
-        ),
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
+        AppBackButton(onTap: _onBack),
+        const SizedBox(width: 12),
+        Expanded(child: SectionTitle(title)),
       ],
     );
   }

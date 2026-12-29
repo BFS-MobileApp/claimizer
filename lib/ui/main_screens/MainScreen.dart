@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
+import '../../CommonUtils/LocalNotification.dart';
 import '../../CommonUtils/image_utils.dart';
 import '../../generated/l10n.dart';
 import '../../res/colors.dart';
@@ -39,7 +40,8 @@ class MainScreenState extends BaseState<MainScreen, MainPresenter>
     pr = context.read<MainProvider>();
     pr.attachTabController(TabController(vsync: this, length: 4, initialIndex: widget.index));
     pr.tabController.addListener(_handleTabSelection);
-  super.initState();
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => LocalNotification.onMainScreenReady());
   }
 
   void _handleTabSelection() {

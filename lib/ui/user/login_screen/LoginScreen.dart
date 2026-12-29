@@ -181,25 +181,25 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
                         ),
                       ),
                     ),
-                    Gaps.vGap30,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          S.of(context)!.dontHaveAnAccount,
-                          style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        InkWell(
-                          onTap: () {
-                            Navigator.push(context, CupertinoPageRoute(builder: (_) => RegisterScreen()));
-                          },
-                          child: Text(
-                            S.of(context)!.signUp,
-                            style: Theme.of(context).textTheme.titleSmall!.copyWith(color:Color(0xff44A4F2),fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Gaps.vGap30,
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.center,
+                    //   children: [
+                    //     Text(
+                    //       S.of(context)!.dontHaveAnAccount,
+                    //       style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w600),
+                    //     ),
+                    //     InkWell(
+                    //       onTap: () {
+                    //         Navigator.push(context, CupertinoPageRoute(builder: (_) => RegisterScreen()));
+                    //       },
+                    //       child: Text(
+                    //         S.of(context)!.signUp,
+                    //         style: Theme.of(context).textTheme.titleSmall!.copyWith(color:Color(0xff44A4F2),fontWeight: FontWeight.w500),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                     SizedBox(
                       height: 3.h,
                     ),
@@ -238,7 +238,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
           ),
           Gaps.vGap12,
           MyTextFormField(
-            style: Theme.of(context).textTheme.bodySmall,
+            style: AppUi.fieldText(context, size: 16),
             dividerColor: Theme.of(context).dividerColor,
             decoration: InputDecoration(
               hintText: S.current.emailOrUsername,
@@ -254,7 +254,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
               focusedBorder:
               OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: MColors.primary_light_color)),
               counterText: "",
-              hintStyle: Theme.of(context).textTheme.displaySmall,
+              hintStyle: AppUi.fieldHint(context, size: 16),
             ),
             inputFormatters: [LengthLimitingTextInputFormatter(50)],
             maxLength: 50,
@@ -304,7 +304,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
           MyTextFormField(
             obscureText: provider.obscureTextPassword,
             maxLength: 60,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: AppUi.fieldText(context, size: 16),
             decoration: InputDecoration(
               errorStyle: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.redAccent),
               hintText: S.current!.password,
@@ -332,7 +332,7 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
               focusedBorder:
               OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: MColors.primary_light_color)),
               counterText: "",
-              hintStyle: Theme.of(context).textTheme.displaySmall,
+              hintStyle: AppUi.fieldHint(context, size: 16),
             ),
             inputFormatters: [LengthLimitingTextInputFormatter(50)],
             initialValue: password,
@@ -405,7 +405,11 @@ class LoginScreenState extends BaseState<LoginScreen, LoginPresenter> with Ticke
           ],
         ),
         Gaps.vGap30,
-        GoogleSignInButton(onTap: _handleSignIn),
+        // Same side margins as the Log In button.
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6.w),
+          child: GoogleSignInButton(onTap: _handleSignIn),
+        ),
       ],
     );
   }

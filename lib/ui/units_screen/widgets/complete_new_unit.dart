@@ -199,7 +199,7 @@ class CompleteNewUnit extends StatelessWidget {
           if (required) const TextSpan(text: '* ', style: TextStyle(color: AppUi.brandRed)),
           TextSpan(text: text),
         ]),
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppUi.valueText(context)),
+        style: TextStyle(fontSize: AppUi.formFont, fontWeight: FontWeight.w600, color: AppUi.valueText(context)),
       ),
     );
   }

@@ -24,7 +24,6 @@ import '../../CommonUtils/FullScreenImage.dart';
 import '../../CommonUtils/image_utils.dart';
 import '../../CommonUtils/model_eventbus/EventBusUtils.dart';
 import '../../CommonUtils/model_eventbus/ReloadClaimsEevet.dart';
-import '../../app_widgets/app_headline.dart';
 import '../../app_widgets/custom_stepper.dart' as appStepper;
 import '../../generated/l10n.dart';
 import '../../res/colors.dart';
@@ -280,6 +279,18 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
     );
   }
 
+  String _stepTitle(BuildContext context, int step) {
+    final s = S.of(context);
+    return [
+      s.selectBuilding,
+      s.selectUnit,
+      s.selectClaimCategory,
+      s.selectClaimSubcategory,
+      s.selectClaimType,
+      s.selectAvailableTime,
+    ][step];
+  }
+
   // ─── Stepper screen ────────────────────────────────────────────────────────
   Widget _buildStepperStep(BuildContext context, ClaimsProvider pr) {
     return Container(
@@ -290,36 +301,16 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
           borderRadius: BorderRadius.circular(8)),
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(start: 20),
+          // Name of the current step (the steps have no title of their own).
+          SizedBox(
+            height: AppBackButton.size,
             child: Row(
               children: [
-                Visibility(
-                  visible: pr.currentStep != 0,
-                  child: InkWell(
-                    onTap: () => pr.currentStep > 0 ? --pr.currentStep : null,
-                    child: Setting.mobileLanguage.value != Locale("en")
-                        ? RotatedBox(
-                      quarterTurns: 2,
-                      child: SvgPicture.asset(
-                        ImageUtils.getSVGPath("back_icon"),
-                        width: 30,
-                        color: Theme.of(context).indicatorColor,
-                      ),
-                    )
-                        : SvgPicture.asset(
-                      ImageUtils.getSVGPath("back_icon"),
-                      width: 30,
-                      color: Theme.of(context).indicatorColor,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Center(
-                    child: Text(S.of(context).addNewClaim,
-                        style: Theme.of(context).appBarTheme.titleTextStyle),
-                  ),
-                ),
+                if (pr.currentStep != 0) ...[
+                  AppBackButton(onTap: () => pr.currentStep > 0 ? --pr.currentStep : null),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(child: SectionTitle(_stepTitle(context, pr.currentStep))),
               ],
             ),
           ),
@@ -448,9 +439,6 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            AppHeadline(title: S.of(context).selectAvailableTime),
-                            Gaps.vGap10,
-                            Gaps.vGap12,
                             BuildDatePicker(provider: pr),
                             Gaps.vGap8,
                             BuildTimeDropDown(),
@@ -503,6 +491,8 @@ class ClaimsScreenState extends BaseState<ClaimsScreen, ClaimsPresenter>
       onTap: () {
         if (isImg) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => FullScreenImage(image: imagePath)));
+        } else {
+          PdfViewScreen.open(context, source: imagePath, title: AttachmentRules.fileName(imagePath));
         }
       },
       child: ClipRRect(

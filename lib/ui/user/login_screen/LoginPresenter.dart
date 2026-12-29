@@ -1,3 +1,4 @@
+import 'package:Cliamizer/CommonUtils/LocalNotification.dart';
 import 'package:Cliamizer/CommonUtils/server_message.dart';
 import 'dart:convert';
 
@@ -10,7 +11,6 @@ import 'package:Cliamizer/ui/main_screens/MainScreen.dart';
 import 'package:Cliamizer/ui/units_screen/units_screen.dart';
 import 'package:Cliamizer/ui/user/login_screen/LoginScreen.dart';
 import 'package:dio/dio.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 import '../../../CommonUtils/preference/Prefs.dart';
@@ -174,20 +174,8 @@ class LoginPresenter extends BasePresenter<LoginScreenState> {
     }
   }
 
-  Future sendFcmToken() async {
-    String? token = await FirebaseMessaging.instance.getToken();
-    print('@@@@@!!!!!!###%%$token');
-    Map<String, dynamic> header = Map();
-    await Prefs.getUserToken.then((token) {
-      header['Authorization'] = "Bearer $token";
-    });
-    await requestFutureData<GeneralResponse>(Method.post,params: {'token':token},
-        options: Options(headers: header), endPoint: Api.fcmToken, onSuccess: (data) {
-         print(data.message);
-        }, onError: (code, msg) {
-          view.closeProgress();
-        });
-  }
+  /// Handles errors and tries again by itself.
+  Future<void> sendFcmToken() => LocalNotification.syncToken();
 
   void saveSocialMediaUser(SocialMedialLogin response , String social){
     Prefs.setCurrentUser(jsonEncode(response.toJson()));

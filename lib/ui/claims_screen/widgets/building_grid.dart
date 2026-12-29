@@ -91,26 +91,6 @@ class _BuildingGridState extends State<BuildingGrid> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 1.w,
-                  height: 5.w,
-                  margin: EdgeInsetsDirectional.only(end: 3.w),
-                  decoration: BoxDecoration(
-                    color: MColors.primary_verticalHeader,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                SvgPicture.asset(
-                  ImageUtils.getSVGPath("buildings"),
-                  color: MColors.primary_color,
-                ),
-                Gaps.hGap8,
-                Text(S.of(context)!.selectBuilding, style: Theme.of(context).appBarTheme.titleTextStyle),
-              ],
-            ),
             pr.buildingsLoading
                 ? const TileGridSkeleton()
                 : pr.buildingsList.isNotEmpty

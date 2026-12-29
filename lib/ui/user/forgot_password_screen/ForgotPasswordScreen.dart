@@ -1,11 +1,10 @@
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'dart:io';
 import 'dart:math';
-import 'package:Cliamizer/CommonUtils/image_utils.dart';
 import 'package:Cliamizer/res/gaps.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:Cliamizer/base/view/base_state.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
@@ -90,14 +89,9 @@ class ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen, ForgotPa
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     SizedBox(height: 10.h),
-                    InkWell(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: 6.w),
-                        child: SvgPicture.asset(ImageUtils.getSVGPath("back_icon")),
-                      ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6.w),
+                      child: const AppBackButton(),
                     ),
                     SizedBox(height: 8.h),
                     Center(
@@ -161,7 +155,7 @@ class ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen, ForgotPa
           ),
           Gaps.vGap12,
           MyTextFormField(
-            style: Theme.of(context).textTheme.bodySmall,
+            style: AppUi.fieldText(context, size: 16),
             dividerColor: Theme.of(context).dividerColor,
             decoration: InputDecoration(
               hintText: "Name@mail.com",
@@ -177,7 +171,7 @@ class ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen, ForgotPa
               focusedBorder:
               OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: MColors.primary_light_color)),
               counterText: "",
-              hintStyle: Theme.of(context).textTheme.displaySmall,
+              hintStyle: AppUi.fieldHint(context, size: 16),
             ),
             inputFormatters: [LengthLimitingTextInputFormatter(50)],
             maxLength: 50,
@@ -298,7 +292,7 @@ class DefaultBTN extends StatelessWidget {
           ),
           child: Center(
             child: Text(
-              S.of(context)!.sendRequestLink.toUpperCase(),
+              S.of(context).sendRequestLink,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),

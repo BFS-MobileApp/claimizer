@@ -1,10 +1,8 @@
-import 'package:Cliamizer/res/setting.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../CommonUtils/image_utils.dart';
 import '../res/colors.dart';
+import 'ui_kit/app_back_button.dart';
 
 class ClaimizerAppBar extends StatelessWidget {
   final String title;
@@ -24,26 +22,15 @@ class ClaimizerAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        InkWell(
-            onTap: () {
-              Navigator.pop(context);
-            },
-            child: Setting.mobileLanguage.value != Locale("en")
-                ? RotatedBox(
-                    quarterTurns: 2,
-                    child: SvgPicture.asset(
-    color: Theme.of(context).iconTheme.color,
-                      ImageUtils.getSVGPath("back_icon"),
-                    ),
-                  )
-                : SvgPicture.asset(
-              color: Theme.of(context).iconTheme.color,
-                    ImageUtils.getSVGPath("back_icon"),
-                  )),
+        const AppBackButton(),
+        const SizedBox(width: 8),
         Expanded(
           child: Center(
             child: AutoSizeText(
               capitalize(title),
+              maxLines: 1,
+              minFontSize: 12,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.montserrat(
                 fontWeight: FontWeight.w700,
                 // Maroon is unreadable on a dark page.

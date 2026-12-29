@@ -174,10 +174,10 @@ class S {
     );
   }
 
-  /// `Tenant Mobile`
+  /// `Mobile Number`
   String get mobileNumber {
     return Intl.message(
-      'Tenant Mobile',
+      'Mobile Number',
       name: 'mobileNumber',
       desc: '',
       args: [],
@@ -199,10 +199,10 @@ class S {
     );
   }
 
-  /// `Tenant Passport`
+  /// `Passport Number`
   String get passportNumber {
     return Intl.message(
-      'Tenant Passport',
+      'Passport Number',
       name: 'passportNumber',
       desc: '',
       args: [],
@@ -639,14 +639,9 @@ class S {
     );
   }
 
-  /// `Or Register with`
+  /// `Or`
   String get orRegisterWith {
-    return Intl.message(
-      'Or Register with',
-      name: 'orRegisterWith',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Or', name: 'orRegisterWith', desc: '', args: []);
   }
 
   /// `Don’t Have An Account ? `
@@ -674,10 +669,10 @@ class S {
     );
   }
 
-  /// `Send Request Link`
+  /// `Send Reset Link`
   String get sendRequestLink {
     return Intl.message(
-      'Send Request Link',
+      'Send Reset Link',
       name: 'sendRequestLink',
       desc: '',
       args: [],
@@ -989,10 +984,10 @@ class S {
     );
   }
 
-  /// `New Claims Details`
+  /// `Confirm New Claim`
   String get newClaimsDetails {
     return Intl.message(
-      'New Claims Details',
+      'Confirm New Claim',
       name: 'newClaimsDetails',
       desc: '',
       args: [],
@@ -1059,10 +1054,10 @@ class S {
     );
   }
 
-  /// `Select Sub Category`
+  /// `Select Subcategory`
   String get selectClaimSubcategory {
     return Intl.message(
-      'Select Sub Category',
+      'Select Subcategory',
       name: 'selectClaimSubcategory',
       desc: '',
       args: [],
@@ -2289,10 +2284,10 @@ class S {
     );
   }
 
-  /// `Enter Your Tenant Mobile Here`
+  /// `Enter Your Mobile Number Here`
   String get enterYourMobileHere {
     return Intl.message(
-      'Enter Your Tenant Mobile Here',
+      'Enter Your Mobile Number Here',
       name: 'enterYourMobileHere',
       desc: '',
       args: [],
@@ -2852,6 +2847,21 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Could not open this PDF. Check your internet connection and try again.`
+  String get pdfOpenFailed {
+    return Intl.message(
+      'Could not open this PDF. Check your internet connection and try again.',
+      name: 'pdfOpenFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try Again`
+  String get tryAgain {
+    return Intl.message('Try Again', name: 'tryAgain', desc: '', args: []);
   }
 }
 

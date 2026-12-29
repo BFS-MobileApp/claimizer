@@ -133,6 +133,7 @@ dependencies:
   mobile_scanner: ^7.0.0
   intl_utils: ^2.8.10
   new_version_plus: ^0.1.0
+  pdfx: 2.9.2
 
 
 dev_dependencies:

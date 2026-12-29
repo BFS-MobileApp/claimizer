@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../app_widgets/NoDataFoundGrid.dart';
-import '../../../app_widgets/app_headline.dart';
 import '../../../generated/l10n.dart';
 import '../../../res/colors.dart';
 import 'claims_loading.dart';
@@ -25,7 +24,6 @@ class ClaimTypeGrid extends StatelessWidget {
         builder: (ctx, pr, w) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppHeadline(title: S.of(context)!.selectClaimType),
                 pr.claimTypeList.isNotEmpty
                     ? GridView.builder(
                         itemCount: pr.claimTypeList.length,

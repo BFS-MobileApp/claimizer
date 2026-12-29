@@ -241,12 +241,12 @@ class ClaimsDetailsScreenState extends BaseState<ClaimsDetailsScreen, ClaimsDeta
                 title: '${S.of(context).claimNumber} ${AppUi.ltr(claim.referenceId)}', // same number as the list card
                 trailing: StatusChip(label: status, color: StatusColors.of(context, status)),
               ),
+              InfoRow(label: S.of(context).priority, value: claim.priority),
               InfoRow(label: S.of(context).yourBuilding, value: claim.unit?.building),
               InfoRow(label: S.of(context).yourUnit, value: claim.unit?.name),
               InfoRow(label: S.of(context).claimCategory, value: claim.category?.name),
               InfoRow(label: S.of(context).claimSubCategory, value: claim.subCategory?.name),
               InfoRow(label: S.of(context).claimType, value: claim.type?.name),
-              InfoRow(label: S.of(context).priority, value: claim.priority),
               InfoRow(
                 label: S.of(context).availableTime,
                 value: "${claim.availableDate ?? ''} - ${widget.claimsDataBean?.availableTime ?? ''}",

@@ -1,131 +1,83 @@
 import 'package:Cliamizer/CommonUtils/image_utils.dart';
 import 'package:Cliamizer/app_widgets/claimizer_app_bar.dart';
+import 'package:Cliamizer/app_widgets/ui_kit/ui_kit.dart';
 import 'package:Cliamizer/generated/l10n.dart';
 import 'package:Cliamizer/network/models/emergency_model.dart';
-import 'package:Cliamizer/res/gaps.dart';
-import 'package:Cliamizer/res/setting.dart';
-import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:sizer/sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../res/colors.dart';
+/// Emergency numbers of the company; tapping one opens the dialer.
+class EmergencyScreen extends StatelessWidget {
+  const EmergencyScreen({super.key, required this.companies});
 
-class EmergencyScreen extends StatefulWidget {
+  final List<Company> companies;
 
-  List<Company> companies = [];
-
-  EmergencyScreen({super.key , required this.companies});
-
-  @override
-  State<EmergencyScreen> createState() => _EmergencyScreenState();
-}
-
-class _EmergencyScreenState extends State<EmergencyScreen> {
-
-  void makePhoneCall(String phone) async{
-    final Uri launchUri = Uri(
-      scheme: 'tel',
-      path: phone,
-    );
-    await launchUrl(launchUri);
-  }
-
-  Widget appBar(){
-    return Row(
-      children: [
-        InkWell(
-            onTap: () {
-              Navigator.pop(context);
-            },
-            child: Setting.mobileLanguage.value != Locale("en")
-                ? RotatedBox(
-              quarterTurns: 2,
-              child: SvgPicture.asset(
-                ImageUtils.getSVGPath("back_icon"),
-              ),
-            )
-                : SvgPicture.asset(
-              ImageUtils.getSVGPath("back_icon"),
-            )),
-        Expanded(
-          child: Center(
-            child: AutoSizeText(
-              S.of(context)!.emergencyContacts,
-              style: GoogleFonts.montserrat(fontWeight: FontWeight.w500 , fontSize: 14.5 , color: MColors.black),
-            ),
-          ),
-        )
-      ],
-    );
-  }
-  Widget screenWidget() {
-    return ListView(
-      children: [
-        Container(
-            margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.w),
-            child: appBar()
-        ),
-        Gaps.vGap12,
-        ListView.builder(
-          shrinkWrap: true,
-          physics: ClampingScrollPhysics(), // Ensure it scrolls properly
-          itemCount: widget.companies[0].emergencyContacts.length,
-          itemBuilder: (context, index) {
-            final contact = widget.companies[0].emergencyContacts[index];
-            return InkWell(
-              onTap: () {
-                makePhoneCall(contact.number);
-              },
-              child: Container(
-                margin: EdgeInsets.symmetric(vertical: 1.h , horizontal: 2.w),
-                padding: EdgeInsets.all(2.h),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                     color: MColors.primary_color,
-                      width: 1.0
-                  ),
-                  borderRadius: BorderRadius.all(
-                      Radius.circular(10.0) //                 <--- border radius here
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(contact.title , style: TextStyle(fontWeight: FontWeight.bold , fontSize: 12.5 , color: Colors.black),),
-                    SizedBox(height: 1.h,),
-                    Container(
-                      margin: EdgeInsets.symmetric(horizontal: 2.w),
-                      child: Row(
-                        children: [
-                          SvgPicture.asset(
-                            ImageUtils.getSVGPath("emergencyCall"),
-                            width: 4.w,
-                            height: 4.h,
-                          ),
-                          SizedBox(width: 2.w,),
-                          Text(contact.number , style: TextStyle(fontWeight: FontWeight.w600 , fontSize: 12.5 , color: Colors.black),),
-                        ],
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
+  Future<void> _call(String phone) => launchUrl(Uri(scheme: 'tel', path: phone));
 
   @override
   Widget build(BuildContext context) {
+    final contacts = companies.isEmpty ? const <EmergencyContact>[] : companies.first.emergencyContacts;
     return Scaffold(
-      body: screenWidget(),
+      backgroundColor: AppUi.page(context),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppUi.pagePadding, 8, AppUi.pagePadding, 8),
+              child: ClaimizerAppBar(title: S.of(context).emergencyContacts),
+            ),
+            Expanded(
+              child: contacts.isEmpty
+                  ? Center(
+                      child: Text(S.of(context).noDataAvailable,
+                          style: TextStyle(fontSize: 15, color: AppUi.subText(context))),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(AppUi.pagePadding),
+                      itemCount: contacts.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: AppUi.gap),
+                      itemBuilder: (context, i) => _contactCard(context, contacts[i]),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _contactCard(BuildContext context, EmergencyContact contact) {
+    return Material(
+      color: AppUi.surface(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppUi.cardRadius),
+        side: const BorderSide(color: AppUi.brandRed),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _call(contact.number),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(contact.title,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppUi.valueText(context))),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  SvgPicture.asset(ImageUtils.getSVGPath('emergencyCall'), width: 20, height: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(AppUi.ltr(contact.number),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppUi.valueText(context))),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:Cliamizer/app_widgets/keyboard_inset_guard.dart';
 import 'package:Cliamizer/app_widgets/message_item.dart';
 import 'package:Cliamizer/res/setting.dart';
 import 'package:Cliamizer/route/application.dart';
@@ -31,7 +32,9 @@ import 'CommonUtils/LocalNotification.dart';
 import 'firebase_options.dart';
 import 'generated/l10n.dart';
 
-// Lisitnening to the background messages
+// Listening to the background messages. The pragma keeps this function in
+// release builds (without it the handler is removed and fails).
+@pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   print("Handling a background message: ${message.messageId}");
@@ -58,16 +61,6 @@ void main() async {
     print('User granted permission: ${settings.authorizationStatus}');
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
     LocalNotification.initialize();
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('Got a message whilst in the foreground!');
-      print('Message data: ${message.data}');
-
-      if (message.notification != null) {
-        print('Message also contained a notification: ${message.notification?.title}');
-        LocalNotification.createAndDisplayNotification(message);
-      }
-    });
 
     SystemUiOverlayStyle systemUiOverlayStyle = SystemUiOverlayStyle(statusBarColor: Colors.transparent);
     SystemChrome.setSystemUIOverlayStyle(systemUiOverlayStyle);
@@ -126,8 +119,8 @@ class _MyAppState extends State<MyApp> {
                     // scale (large "Font size" settings broke the layout).
                     builder: (context, child) => MediaQuery(
                       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-                      child: child ?? const SizedBox.shrink(),
-                    ), scaffoldMessengerKey: MessageWidget .scaffoldMessengerKey, ), )); }, ); }, ); } ), ),
+                      child: KeyboardInsetGuard(child: child ?? const SizedBox.shrink()),
+                    ), navigatorKey: LocalNotification.navigatorKey, scaffoldMessengerKey: MessageWidget .scaffoldMessengerKey, ), )); }, ); }, ); } ), ),
 
     );
   }

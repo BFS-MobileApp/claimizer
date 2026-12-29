@@ -1,3 +1,4 @@
+import 'package:Cliamizer/CommonUtils/LocalNotification.dart';
 import 'package:Cliamizer/CommonUtils/server_message.dart';
 import 'dart:convert';
 
@@ -6,7 +7,6 @@ import 'package:Cliamizer/network/models/LoginResponse.dart';
 import 'package:Cliamizer/ui/main_screens/MainScreen.dart';
 import 'package:Cliamizer/ui/units_screen/units_screen.dart';
 import 'package:dio/dio.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../../CommonUtils/preference/Prefs.dart';
@@ -35,20 +35,10 @@ class RegisterPresenter extends BasePresenter<RegisterScreenState> {
     });
   }
 
-  Future sendFcmToken() async {
-    String? token = await FirebaseMessaging.instance.getToken();
-    print('@@@@@!!!!!!###%%$token');
-    Map<String, dynamic> header = Map();
-    await Prefs.getUserToken.then((token) {
-      header['Authorization'] = "Bearer $token";
-    });
-    await requestFutureData<GeneralResponse>(Method.post,params: {'token':token},
-        options: Options(headers: header), endPoint: Api.fcmToken, onSuccess: (data) {
-          print(data?.message);
-        }, onError: (code, msg) {
-          view.closeProgress();
-        });
-  }  void saveUser(LoginResponse response) async {
+  /// Handles errors and tries again by itself.
+  Future<void> sendFcmToken() => LocalNotification.syncToken();
+
+  void saveUser(LoginResponse response) async {
     Prefs.setCurrentUser(jsonEncode(response.toJson()));
     Prefs.setUserToken(response.data!.token!);
     Prefs.setUserName(response.data!.name!);

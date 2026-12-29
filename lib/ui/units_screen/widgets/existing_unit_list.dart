@@ -64,6 +64,7 @@ class _ExistingUnitListState extends State<ExistingUnitList> {
                 child: Column(
                   children: [
                     InfoRow(label: S.of(context).unitName, value: unit.name),
+                    InfoRow(label: S.of(context).buildingName, value: unit.building),
                     InfoRow(label: S.of(context).unitType, value: unit.type),
                     InfoRow(label: S.of(context).company, value: unit.company),
                     InfoRow(label: S.of(context).contractNo, value: unit.id?.toString()),
